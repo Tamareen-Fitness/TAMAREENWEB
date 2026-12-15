@@ -23,7 +23,7 @@ const Hero: React.FC = () => {
       <motion.div style={{ y: photoY }} className="absolute inset-0">
         <img
           src="/photos/motion.jpg"
-          alt=""
+          alt="Group fitness class in motion at a boutique studio"
           aria-hidden="true"
           className="h-full w-full object-cover object-[60%_center] opacity-80 animate-kenburns"
           fetchPriority="high"

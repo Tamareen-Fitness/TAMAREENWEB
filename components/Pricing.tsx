@@ -22,7 +22,7 @@ const Pricing: React.FC = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <Reveal dir="skew" className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
         <h2 className="section-title !text-black">
-          Top up.<br />Train.
+          Top up.<br />Train.<span className="sr-only"> Tamareen credit pack prices</span>
         </h2>
         <p className="text-lg leading-relaxed text-black/55 max-w-sm md:text-right">
           Simple credit packs, bought in the app. No memberships, no hidden fees.

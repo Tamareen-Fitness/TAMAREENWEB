@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
-const { render, pages, exploreHead, SITE_URL } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
+const { render, pages, exploreHead, exploreIntroHtml, SITE_URL } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 
 for (const page of Object.keys(pages)) {
   const { html, head, path: route } = render(page);
@@ -22,7 +22,7 @@ for (const page of Object.keys(pages)) {
 const shell = template.replace('<!--app-html-->', '');
 fs.writeFileSync(path.join(dist, 'shell.html'), shell);
 fs.mkdirSync(path.join(dist, 'explore'), { recursive: true });
-fs.writeFileSync(path.join(dist, 'explore', 'index.html'), shell.replace('<!--seo-head-->', exploreHead()));
+fs.writeFileSync(path.join(dist, 'explore', 'index.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', exploreIntroHtml));
 console.log('wrote shell.html and /explore/');
 
 const today = new Date().toISOString().slice(0, 10);

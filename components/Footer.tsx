@@ -15,7 +15,7 @@ const Footer: React.FC = () => {
                 <Logo className="h-7 w-auto" />
               </a>
               <p className="text-white/50 text-sm leading-relaxed mb-6">
-                Redefining how you move. Join the movement and access the city's top fitness destinations with one wallet.
+                Tamareen is a fitness class booking app for Beirut, Lebanon. Book pilates, reformer, yoga, boxing and dance classes at boutique studios with one credit wallet. No memberships.
               </p>
               <StoreBadges />
           </div>

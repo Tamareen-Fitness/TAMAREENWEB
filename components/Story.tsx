@@ -2,10 +2,10 @@ import React, { useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 
 const steps = [
-  { screen: '/screens/home.webp', title: 'Find it.', body: 'Classes picked around your interests, across Beirut’s boutique studios.' },
-  { screen: '/screens/search.webp', title: 'Pick it.', body: 'Browse the whole week by day, class type and area, with live availability.' },
-  { screen: '/screens/class.webp', title: 'Book it.', body: 'Choose a date and tap Book. You get a 5-digit code to check in.' },
-  { screen: '/screens/wallet.webp', title: 'Top up.', body: 'One wallet for every studio. Buy a credit pack once, spend it anywhere.' },
+  { screen: '/screens/home.webp', alt: 'Tamareen app home screen with recommended fitness classes in Beirut', title: 'Find it.', body: 'Classes picked around your interests, across Beirut’s boutique studios.' },
+  { screen: '/screens/search.webp', alt: 'Tamareen class search with a weekly calendar of classes at Beirut studios', title: 'Pick it.', body: 'Browse the whole week by day, class type and area, with live availability.' },
+  { screen: '/screens/class.webp', alt: 'Tamareen class page with dates, studio map and Book button', title: 'Book it.', body: 'Choose a date and tap Book. You get a 5-digit code to check in.' },
+  { screen: '/screens/wallet.webp', alt: 'Tamareen wallet with credit balance and credit packs', title: 'Top up.', body: 'One wallet for every studio. Buy a credit pack once, spend it anywhere.' },
 ];
 
 /**
@@ -28,7 +28,7 @@ const Story: React.FC = () => {
         <div className="h-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid md:grid-cols-2 items-center gap-6 md:gap-12 pt-20 pb-8">
           {/* Copy */}
           <div className="order-2 md:order-1">
-            <p className="text-white/50 text-sm md:text-base font-medium mb-3 md:mb-6">How it works</p>
+            <h2 className="text-white/50 text-sm md:text-base font-medium mb-3 md:mb-6">How to book a class in Beirut</h2>
             <div className="relative h-[150px] sm:h-[190px] md:h-[300px]">
               {steps.map((s, i) => (
                 <div
@@ -38,9 +38,9 @@ const Story: React.FC = () => {
                     i === active ? 'opacity-100 translate-y-0' : i < active ? 'opacity-0 -translate-y-8' : 'opacity-0 translate-y-8'
                   }`}
                 >
-                  <h2 className="display text-white text-[64px] sm:text-[88px] md:text-[128px]">
+                  <h3 className="display text-white text-[64px] sm:text-[88px] md:text-[128px]">
                     <span className="text-app-lime">0{i + 1}</span> {s.title}
-                  </h2>
+                  </h3>
                   <p className="mt-3 md:mt-5 text-white/65 text-base md:text-xl max-w-md leading-snug">{s.body}</p>
                 </div>
               ))}
@@ -65,7 +65,7 @@ const Story: React.FC = () => {
                   <img
                     key={s.screen}
                     src={s.screen}
-                    alt={`Tamareen app — ${s.title}`}
+                    alt={s.alt}
                     loading={i === 0 ? 'eager' : 'lazy'}
                     className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 ease-[cubic-bezier(.16,1,.3,1)] ${
                       i === active ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.04]'

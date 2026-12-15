@@ -62,6 +62,22 @@ export const faqs: FAQItem[] = [
     text: 'Yes. Cancel at least 6 hours before the class starts and your credits go back to your wallet. Later cancellations are not refunded.',
   },
   {
+    question: 'Do I pay at the studio?',
+    text: 'No. You pay for classes with credits in the app, so there is nothing to pay at the door. Just show your 5-digit check-in code.',
+  },
+  {
+    question: 'Are there women-only classes?',
+    text: 'Yes. Some partner studios run ladies-only classes. They are marked in the app and shown to women.',
+  },
+  {
+    question: 'Where can I download Tamareen?',
+    text: 'Tamareen is free on the App Store for iPhone and on Google Play for Android. Search for "Tamareen Fitness".',
+  },
+  {
+    question: 'Can my studio join Tamareen?',
+    text: 'Yes. Pilates, yoga, boxing, dance and fitness studios in Beirut can partner with Tamareen to fill classes and reach new members. See tamareen.app/partners to get started.',
+  },
+  {
     question: 'Which studios can I book in Beirut?',
     text: "Tamareen partners with boutique studios across Beirut for pilates, reformer, yoga, Lagree, boxing, dance, cardio and more. Open the map in the app to see the studios near you, and we're adding new partners all the time.",
   },
