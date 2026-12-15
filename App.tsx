@@ -12,9 +12,31 @@ import AppScreens from './components/AppScreens';
 import DownloadCTA from './components/DownloadCTA';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import SupportPage from './pages/public/SupportPage';
+import ClassPage from './pages/web/ClassPage';
+import StudioPage from './pages/web/StudioPage';
+import ExplorePage from './pages/web/ExplorePage';
 
 
 export type Page = 'user' | 'studio' | 'privacy' | 'support';
+
+/** Pages built from live data in the browser (not pre-rendered). Same URLs the app shares. */
+export type WebRoute = { kind: 'class' | 'gym'; id: string } | { kind: 'explore' };
+
+export const webRouteFromPath = (path: string): WebRoute | null => {
+  const p = path.replace(/\/+$/, '') || '/';
+  if (p === '/explore') return { kind: 'explore' };
+  const m = p.match(/^\/(class|gym)\/([^/]+)$/);
+  if (!m) return null;
+  let id = m[2];
+  try { id = decodeURIComponent(id); } catch { /* keep raw */ }
+  return { kind: m[1] as 'class' | 'gym', id };
+};
+
+export const WebApp: React.FC<{ route: WebRoute }> = ({ route }) => {
+  if (route.kind === 'class') return <ClassPage id={route.id} />;
+  if (route.kind === 'gym') return <StudioPage id={route.id} />;
+  return <ExplorePage />;
+};
 
 export const pageFromPath = (path: string): Page => {
   const p = path.replace(/\/+$/, '') || '/';
@@ -28,7 +50,7 @@ const App: React.FC<{ page: Page }> = ({ page }) => {
   if (page === 'privacy') return <PrivacyPolicyPage />;
   if (page === 'support') return <SupportPage />;
   return (
-  <div className="min-h-screen bg-black selection:bg-brand-500/30 font-sans">
+  <div className="min-h-screen bg-app-bg selection:bg-app-lime/30 font-sans">
     <Navbar />
     <main>
       {page === 'user' ? (

@@ -42,7 +42,7 @@ export const faqs: FAQItem[] = [
         <p>It depends on the activity. Typical credit ranges:</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {ranges.map(([k, v]) => (
-            <div key={k} className="bg-neutral-900 px-3 py-2.5 rounded-xl border border-white/5 flex justify-between gap-3 text-sm">
+            <div key={k} className="bg-app-surface px-3 py-2.5 rounded-2xl border border-white/[0.06] flex justify-between gap-3 text-sm">
               <span className="text-neutral-400">{k}</span>
               <span className="text-white font-semibold whitespace-nowrap">{v} cr</span>
             </div>
@@ -70,18 +70,18 @@ const FAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-16 md:py-20 bg-neutral-950 border-t border-white/5">
+    <section id="faq" className="py-16 md:py-20 bg-app-bg border-t border-white/5">
       <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-[-0.02em] mb-3">Frequently asked questions</h2>
-          <p className="text-neutral-400">Credits, booking and check-ins at Beirut's studios.</p>
+          <h2 className="text-3xl md:text-4xl font-semibold text-white tracking-tight mb-3">Frequently asked questions</h2>
+          <p className="text-white/55">Credits, booking and check-ins at Beirut's studios.</p>
         </div>
 
         <div className="space-y-2.5">
           {faqs.map((faq, index) => {
             const open = openIndex === index;
             return (
-              <div key={faq.question} className="bg-neutral-900/60 border border-white/5 rounded-2xl overflow-hidden">
+              <div key={faq.question} className="bg-app-surface border border-white/[0.06] rounded-sheet overflow-hidden">
                 <h3>
                   <button
                     onClick={() => setOpenIndex(open ? null : index)}
@@ -90,13 +90,13 @@ const FAQ: React.FC = () => {
                     className="w-full flex items-center justify-between gap-6 px-5 py-4 text-left"
                   >
                     <span className="text-base md:text-lg font-semibold text-white">{faq.question}</span>
-                    <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-brand-500' : 'text-neutral-500'}`} />
+                    <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-app-lime' : 'text-white/40'}`} />
                   </button>
                 </h3>
                 {/* Always in the HTML (crawlable); collapsed with CSS */}
                 <div id={`faq-${index}`} className={`grid transition-[grid-template-rows] duration-200 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                   <div className="overflow-hidden">
-                    <div className="px-5 pb-5 text-neutral-400 leading-relaxed">{faq.rich ?? <p>{faq.text}</p>}</div>
+                    <div className="px-5 pb-5 text-white/60 leading-relaxed">{faq.rich ?? <p>{faq.text}</p>}</div>
                   </div>
                 </div>
               </div>

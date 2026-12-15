@@ -6,7 +6,7 @@ import { INSTAGRAM_URL, SUPPORT_EMAIL, WHATSAPP_URL } from '../config/links';
 
 const Footer: React.FC = () => {
   return (
-    <footer className="bg-black pt-16 pb-8 border-t border-white/5">
+    <footer className="bg-app-bg pt-16 pb-8 border-t border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-10 md:gap-12 mb-12">
           <div className="col-span-2 md:col-span-1">

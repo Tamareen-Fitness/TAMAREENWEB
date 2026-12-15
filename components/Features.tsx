@@ -42,19 +42,19 @@ const featuresList = [
 
 const Features: React.FC = () => {
   return (
-    <section id="features" className="py-14 md:py-20 bg-black relative">
+    <section id="features" className="py-14 md:py-20 bg-app-bg relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row items-end justify-between mb-8 md:mb-12 gap-6 md:gap-8">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-4">
-                <Zap className="w-5 h-5 text-brand-500 fill-current" />
-                <span className="text-brand-500 font-bold tracking-widest uppercase text-sm">Why Tamareen?</span>
+                <Zap className="w-5 h-5 text-app-lime fill-current" />
+                <span className="text-app-lime font-medium tracking-tight text-sm">Why Tamareen?</span>
             </div>
-            <h2 className="text-4xl md:text-6xl font-extrabold text-white leading-[0.9] tracking-tight">
-              EVERYTHING YOU NEED <br/> TO STAY ACTIVE.
+            <h2 className="text-4xl md:text-6xl font-semibold text-white leading-[1.02] tracking-tight">
+              Everything you need <br/> to stay active.
             </h2>
           </div>
-          <p className="text-neutral-400 text-lg max-w-sm font-medium">
+          <p className="text-white/55 text-lg max-w-sm">
             We simplify the fitness experience so you can focus on your workout — not the logistics.
           </p>
         </div>
@@ -64,16 +64,16 @@ const Features: React.FC = () => {
             {featuresList.map((feature, index) => (
               <div 
                 key={index}
-                className="flex-shrink-0 w-[85vw] md:w-auto snap-center col-span-1 p-6 md:p-8 bg-neutral-900 rounded-[32px] border border-white/5 relative overflow-hidden group hover:border-brand-500/30 transition-all md:hover:translate-y-[-5px]"
+                className="flex-shrink-0 w-[85vw] md:w-auto snap-center col-span-1 p-6 md:p-8 bg-app-surface rounded-sheet border border-white/[0.06] relative overflow-hidden group hover:border-app-lime/30 transition-all md:hover:translate-y-[-5px]"
               >
-                <div className="w-12 h-12 md:w-14 md:h-14 bg-neutral-800 rounded-2xl flex items-center justify-center mb-6 text-brand-500 border border-white/5 group-hover:bg-brand-500 group-hover:text-black transition-colors duration-300">
+                <div className="w-12 h-12 md:w-14 md:h-14 bg-white/[0.05] rounded-2xl flex items-center justify-center mb-6 text-app-lime border border-white/[0.06] group-hover:bg-app-lime group-hover:text-[#141414] transition-colors duration-300">
                     <feature.icon className="w-6 h-6 md:w-7 md:h-7" />
                 </div>
-                <h3 className="text-lg md:text-xl font-extrabold text-white mb-3 uppercase">{feature.title}</h3>
-                <p className="text-neutral-400 text-sm leading-relaxed">{feature.description}</p>
-                
+                <h3 className="text-lg md:text-xl font-semibold text-white mb-3">{feature.title}</h3>
+                <p className="text-white/55 text-sm leading-relaxed">{feature.description}</p>
+
                 {/* Decorative glow */}
-                <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-brand-500/5 rounded-full blur-2xl group-hover:bg-brand-500/10 transition-colors"></div>
+                <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-app-lime/5 rounded-full blur-2xl group-hover:bg-app-lime/10 transition-colors"></div>
               </div>
             ))}
         </div>

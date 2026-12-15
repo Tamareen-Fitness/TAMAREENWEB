@@ -118,6 +118,15 @@ export const pages: Record<'user' | 'studio' | 'privacy' | 'support', PageSeo> =
   },
 };
 
+/** /explore/ loads live classes in the browser; only its head is pre-rendered. */
+export const explorePage: PageSeo = {
+  path: '/explore/',
+  title: 'What’s on – Fitness Classes & Events in Beirut | Tamareen',
+  ogTitle: 'What’s on in Beirut on Tamareen',
+  description: 'Upcoming pilates, yoga, boxing and dance classes and fitness events at boutique studios in Beirut. Book them in the Tamareen app.',
+  jsonLd: [organization],
+};
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 export const renderHead = (p: PageSeo): string => {
