@@ -23,7 +23,9 @@ const shell = template.replace('<!--app-html-->', '');
 fs.writeFileSync(path.join(dist, 'shell.html'), shell);
 fs.mkdirSync(path.join(dist, 'explore'), { recursive: true });
 fs.writeFileSync(path.join(dist, 'explore', 'index.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', exploreIntroHtml));
-console.log('wrote shell.html and /explore/');
+// /class/* and /gym/* are served this file (see firebase.json) until per-link previews exist.
+fs.writeFileSync(path.join(dist, 'web-shell.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', ''));
+console.log('wrote shell.html, web-shell.html and /explore/');
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = [...Object.values(pages), { path: '/explore/' }].map((p) => `  <url>\n    <loc>${SITE_URL}${p.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${p.path === '/' ? '1.0' : '0.8'}</priority>\n  </url>`);
