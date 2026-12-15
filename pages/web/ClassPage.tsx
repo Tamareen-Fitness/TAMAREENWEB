@@ -79,7 +79,7 @@ const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: 
       <div className="px-6">
         <div className="mt-7">
           {isEvent && <div className="text-app-lime font-semibold mb-1">Event</div>}
-          <h1 className="text-[34px] font-semibold leading-tight">{name}</h1>
+          <h1 className="text-[34px] font-bold tracking-[-0.03em] leading-tight">{name}</h1>
           {studioName && (
             <p className="mt-1 text-xl text-app-muted">
               {hostedBy ? 'Hosted by ' : ''}<a href={studioHref} className="hover:text-white">{studioName}</a>

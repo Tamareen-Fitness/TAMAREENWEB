@@ -37,9 +37,9 @@ const nav = [
 
 const DashboardPreview: React.FC<{ compact?: boolean }> = ({ compact = false }) => (
   <div className="relative">
-    <div className="absolute -inset-6 bg-[radial-gradient(ellipse_at_center,rgba(171,226,37,0.18)_0%,transparent_65%)] pointer-events-none" />
+    <div className="absolute -inset-6 bg-[radial-gradient(ellipse_at_center,rgba(188,232,81,0.16)_0%,transparent_65%)] pointer-events-none" />
     {/* Browser chrome */}
-    <div className="relative rounded-[22px] overflow-hidden bg-[#f4f4ef] ring-1 ring-white/15 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)] text-neutral-900 text-left">
+    <div className="relative rounded-sheet overflow-hidden bg-[#f4f4ef] ring-1 ring-white/10 shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)] text-neutral-900 text-left">
       <div className="flex items-center gap-2 px-4 h-9 bg-[#e9e9e3] border-b border-black/5">
         <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
         <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
@@ -144,7 +144,7 @@ const DashboardPreview: React.FC<{ compact?: boolean }> = ({ compact = false }) 
         </div>
       </div>
     </div>
-    <p className="relative mt-3 text-[11px] text-neutral-500 text-center">Sample data for illustration</p>
+    <p className="relative mt-3 text-[11px] text-white/40 text-center">Sample data for illustration</p>
   </div>
 );
 

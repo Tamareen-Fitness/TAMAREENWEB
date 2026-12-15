@@ -26,7 +26,7 @@ const StoreBadges: React.FC<StoreBadgesProps> = ({ className = '', size = 'md', 
   const h = size === 'lg' ? 'h-[60px] px-5 gap-3' : 'h-[52px] px-4 gap-2.5';
   const icon = size === 'lg' ? 'w-7 h-7' : 'w-6 h-6';
   const big = size === 'lg' ? 'text-[21px]' : 'text-[18px]';
-  const base = `group inline-flex items-center justify-center min-w-[178px] ${h} rounded-2xl bg-black text-white border border-white/20 hover:border-brand-500 hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-12px_rgba(171,226,37,0.55)] transition-all duration-300`;
+  const base = `group inline-flex items-center justify-center min-w-[178px] ${h} rounded-2xl bg-black text-white border border-white/20 hover:border-app-lime hover:-translate-y-0.5 hover:shadow-[0_12px_40px_-12px_rgba(188,232,81,0.5)] transition-all duration-300`;
 
   return (
     <div className={`flex flex-wrap gap-3 ${align === 'center' ? 'justify-center' : 'justify-start'} ${className}`}>

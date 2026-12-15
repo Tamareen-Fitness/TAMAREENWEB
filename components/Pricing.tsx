@@ -1,7 +1,8 @@
 import React from 'react';
-import { Check, ArrowRight, Info } from 'lucide-react';
+import { ArrowRight, Info } from 'lucide-react';
 import { PricingTierProps } from '../types';
 import { detectStore } from '../config/links';
+import { Reveal, CountUp } from './Motion';
 
 const getPackage = () => {
   const store = detectStore();
@@ -9,135 +10,82 @@ const getPackage = () => {
   document.getElementById('download')?.scrollIntoView({ behavior: 'smooth' });
 };
 
-const tiers: PricingTierProps[] = [
-  {
-    name: 'Spark',
-    price: '$19.99',
-    features: [
-      '40 Credits',
-      'A great way to start',
-    ],
-    ctaText: 'Get Spark',
-  },
-  {
-    name: 'Flow',
-    price: '$49.99',
-    features: [
-      '105 Credits',
-      '5 credits on us',
-      'Your go-to pack for your weekly classes.',
-    ],
-    highlight: true,
-    ctaText: 'Get Flow',
-  },
-  {
-    name: 'Pulse',
-    price: '$99.99',
-    features: [
-      '220 Credits',
-      '20 credits on us',
-      'For the regulars — keep your week moving, at any studio.',
-    ],
-    ctaText: 'Get Pulse',
-  },
+const tiers: (PricingTierProps & { credits: number; bonus?: string; blurb: string })[] = [
+  { name: 'Spark', price: '$19.99', credits: 40, blurb: 'A great way to start', features: [], ctaText: 'Get Spark' },
+  { name: 'Flow', price: '$49.99', credits: 105, bonus: '5 credits on us', blurb: 'Your go-to pack for your weekly classes.', features: [], highlight: true, ctaText: 'Get Flow' },
+  { name: 'Pulse', price: '$99.99', credits: 220, bonus: '20 credits on us', blurb: 'For the regulars — keep your week moving, at any studio.', features: [], ctaText: 'Get Pulse' },
 ];
 
-const Pricing: React.FC = () => {
-  return (
-    <section id="pricing" className="py-14 md:py-20 bg-app-bg border-t border-white/5 relative overflow-hidden">
-       {/* Decorative gradient - Optimized */}
-       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(188,232,81,0.06)_0%,transparent_70%)] pointer-events-none"></div>
+const Pricing: React.FC = () => (
+  <section id="pricing" className="py-20 md:py-32 bg-white text-black relative overflow-hidden">
+    <span aria-hidden="true" className="display absolute -bottom-10 right-0 text-[26vw] leading-none text-black/[0.035] select-none whitespace-nowrap">Credits</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <Reveal dir="skew" className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+        <h2 className="section-title !text-black">
+          Top up.<br />Train.
+        </h2>
+        <p className="text-lg leading-relaxed text-black/55 max-w-sm md:text-right">
+          Simple credit packs, bought in the app. No memberships, no hidden fees.
+        </p>
+      </Reveal>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-            <div>
-                <span className="text-app-lime font-medium tracking-tight text-sm mb-2 block">Pricing &amp; packages</span>
-                <h2 className="text-5xl md:text-7xl font-semibold text-white tracking-tight leading-[1.02]">
-                    Top up <br/> <span className="text-app-lime">&amp; train.</span>
-                </h2>
-            </div>
-            <p className="text-white/55 text-lg max-w-sm text-right md:text-right text-left">
-                Simple credit packs, bought in the app. No memberships, no hidden fees.
-            </p>
-        </div>
-
-        {/* Pricing Grid - Standard Order */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-y-12 gap-x-6 items-end mb-16">
-          {tiers.map((tier, index) => (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-y-10 gap-x-5 items-end mb-12">
+        {tiers.map((t, i) => {
+          const hi = !!t.highlight;
+          return (
+            <Reveal key={t.name} dir="up" delay={i * 130} className="flex">
             <div
-              key={index}
-              className={`relative flex flex-col p-6 rounded-sheet transition-all duration-300 ${
-                tier.highlight
-                  ? 'bg-app-lime text-[#141414] shadow-[0_0_50px_-10px_rgba(188,232,81,0.4)] transform md:-translate-y-4 z-10'
-                  : 'bg-app-surface border border-white/10 text-white hover:border-white/20'
+              className={`group relative w-full flex flex-col p-7 rounded-sheet transition-transform duration-300 hover:-translate-y-2 ${
+                hi ? 'bg-black text-white md:-translate-y-5 md:hover:-translate-y-7 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)]'
+                   : 'bg-[#f5f5f7] text-black'
               }`}
             >
-              {/* MOST POPULAR TAG */}
-               {tier.highlight && (
-                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-[#141414] text-white text-[11px] font-semibold tracking-tight px-4 py-2 rounded-full shadow-xl z-20 whitespace-nowrap">
-                       Most popular
-                   </div>
-               )}
-
-              <div className="flex flex-col h-full">
-                 <div className="mb-4">
-                    <h3 className={`text-xl font-semibold mb-1 ${tier.highlight ? 'text-[#141414]' : 'text-white'}`}>{tier.name}</h3>
-                    <span className={`text-4xl font-semibold tracking-tight ${tier.highlight ? 'text-[#141414]' : 'text-white'}`}>{tier.price}</span>
-                 </div>
-
-                {/* Features List */}
-                <div className="space-y-3 mb-6 flex-grow">
-                    {/* Credits Line */}
-                    <div className="flex items-center gap-2 font-semibold text-lg">
-                        <Check className={`w-5 h-5 flex-shrink-0 ${tier.highlight ? 'text-[#141414]' : 'text-app-lime'}`} />
-                        {tier.features[0]}
-                    </div>
-
-                    {/* Bonus credits */}
-                    <div className={`text-sm space-y-1 ${tier.highlight ? 'text-[#141414]/80' : 'text-white/55'}`}>
-                        {tier.features.slice(1, tier.features.length - 1).map((feature, i) => (
-                           <p key={i} className={`font-semibold ${tier.highlight ? 'text-[#141414]' : 'text-white'}`}>{feature}</p>
-                        ))}
-                    </div>
-
-                    {/* Ideal For */}
-                    <p className={`text-sm leading-snug pt-2 ${tier.highlight ? 'text-[#141414]/70' : 'text-white/45'}`}>
-                      {tier.features[tier.features.length - 1]}
-                    </p>
-                </div>
-
-                <button
-                  onClick={getPackage}
-                  className={`w-full py-3.5 rounded-2xl font-semibold text-sm tracking-tight transition-all flex items-center justify-center gap-2 mt-auto ${
-                    tier.highlight
-                      ? 'bg-[#141414] text-white hover:bg-[#242424] shadow-lg'
-                      : 'bg-white text-[#141414] hover:bg-app-lime border border-transparent'
-                  }`}
-                >
-                  {tier.ctaText} <ArrowRight className="w-4 h-4" />
-                </button>
+              {hi && (
+                <span className="absolute -top-4 right-6 rotate-3 bg-app-lime text-black text-xs font-bold uppercase tracking-[0.14em] px-4 py-2 rounded-full shadow-xl">
+                  Most popular
+                </span>
+              )}
+              <div className="flex items-baseline justify-between">
+                <h3 className="display text-3xl">{t.name}</h3>
+                <span className="text-lg font-semibold">{t.price}</span>
               </div>
-            </div>
-          ))}
-        </div>
 
-        {/* Credit Usage Explanation */}
-        <div className="bg-app-surface border border-white/10 rounded-sheet p-6 flex flex-col md:flex-row items-center justify-center gap-4 text-center md:text-left max-w-4xl mx-auto">
-             <div className="bg-app-lime/10 p-3 rounded-full">
-                <Info className="w-6 h-6 text-app-lime" />
-             </div>
-             <div>
-                <p className="text-white text-base font-semibold mb-1">
-                   Context: <span className="text-app-lime">Standard class ≈ 30 credits</span>
-                </p>
-                <p className="text-white/55 text-sm">
-                   Each class has a unique credit value based on the studio, time, and class type. You decide how to spend them.
-                </p>
-             </div>
-        </div>
+              <div className="mt-6 mb-1 flex items-end gap-3">
+                <CountUp to={t.credits} className="display text-[96px] md:text-[112px] leading-[0.8]" />
+                <span className={`pb-2 text-sm font-semibold uppercase tracking-[0.14em] ${hi ? 'text-white/60' : 'text-black/45'}`}>credits</span>
+              </div>
+              <p className={`h-6 text-sm font-semibold ${hi ? 'text-app-lime' : 'text-black'}`}>{t.bonus ?? ''}</p>
+              <p className={`text-sm leading-snug mt-3 mb-7 min-h-[40px] ${hi ? 'text-white/60' : 'text-black/55'}`}>{t.blurb}</p>
+
+              <button
+                onClick={getPackage}
+                className={`w-full py-3.5 rounded-full font-semibold text-sm tracking-tight transition-all flex items-center justify-center gap-2 mt-auto ${
+                  hi ? 'bg-app-lime text-black hover:bg-white' : 'bg-black text-white hover:bg-app-lime hover:text-black'
+                }`}
+              >
+                {t.ctaText} <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </button>
+            </div>
+            </Reveal>
+          );
+        })}
       </div>
-    </section>
-  );
-};
+
+      <Reveal dir="up" className="bg-[#f5f5f7] rounded-sheet p-6 flex flex-col md:flex-row items-center justify-center gap-4 text-center md:text-left max-w-4xl mx-auto">
+        <div className="bg-black p-3 rounded-full">
+          <Info className="w-6 h-6 text-app-lime" />
+        </div>
+        <div>
+          <p className="text-black text-base font-semibold mb-1">
+            Context: <span className="underline decoration-app-lime decoration-[3px] underline-offset-4">Standard class ≈ 30 credits</span>
+          </p>
+          <p className="text-black/55 text-sm">
+            Each class has a unique credit value based on the studio, time, and class type. You decide how to spend them.
+          </p>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+);
 
 export default Pricing;

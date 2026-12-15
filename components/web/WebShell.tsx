@@ -29,7 +29,7 @@ export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNo
         <header className="sticky top-0 z-[70] bg-app-bg/95 backdrop-blur-xl">
           <div className="max-w-2xl mx-auto px-6 h-14 flex items-center justify-between">
             <a href="/" aria-label="Tamareen home"><Logo className="h-5 w-auto" /></a>
-            <a href="/explore/" className="text-app-muted hover:text-white font-medium">Explore</a>
+            <a href="/explore/" className="text-sm text-white/60 hover:text-white font-medium transition-colors">Explore</a>
           </div>
         </header>
       )}
@@ -41,37 +41,6 @@ export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNo
         <a href="/privacy-policy/" className="hover:text-white">Privacy</a>
       </footer>
       {bar}
-    </div>
-  );
-};
-
-/**
- * Day / night photo band with the centred TAMAR≡N wordmark and a rounded 40pt
- * panel below, exactly like the app's login + home header. Used as the Explore
- * page hero so the web entry feels like opening the app.
- */
-export const BrandBand: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [night, setNight] = useState(false);
-  useEffect(() => {
-    const h = new Date().getHours();
-    setNight(h < 6 || h >= 18);
-  }, []);
-  return (
-    <div>
-      <div className="relative h-[34vh] min-h-[220px] max-h-[320px] w-full">
-        <img
-          src={night ? '/app/hero-night.jpg' : '/app/hero-day.jpg'}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-black/15" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-app-bg" />
-        <a href="/" aria-label="Tamareen home" className="absolute inset-0 flex items-center justify-center px-6 pb-12">
-          <Logo className="animate-brand-settle h-8 sm:h-10 w-auto drop-shadow-[0_6px_24px_rgba(0,0,0,0.45)]" />
-        </a>
-      </div>
-      <div className="relative -mt-10 rounded-t-panel bg-app-bg pt-7">{children}</div>
     </div>
   );
 };

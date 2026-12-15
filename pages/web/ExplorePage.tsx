@@ -1,6 +1,6 @@
 import React from 'react';
 import { getHome, isUpcoming, studioImage, ClassItem } from '../../config/api';
-import { WebShell, BrandBand, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
+import { WebShell, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
 import { GetTheAppCard } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
 
@@ -29,32 +29,32 @@ const ExplorePage: React.FC = () => {
     .slice(0, 12);
 
   return (
-    <WebShell header={false}>
-      <BrandBand>
+    <WebShell>
       <div className="px-6">
-        <h1 className="text-[34px] font-semibold leading-tight">What's on in Beirut</h1>
-        <p className="mt-1 text-lg text-app-muted">Classes, events and studios on Tamareen. Book them in the app.</p>
+        <span className="eyebrow mt-6">Explore</span>
+        <h1 className="mt-2 display text-[56px] sm:text-7xl">What's on <span className="text-app-lime">in Beirut</span></h1>
+        <p className="mt-3 text-lg text-app-muted">Classes, events and studios on Tamareen. Book them in the app.</p>
 
         {events.length > 0 && (
           <section className="mt-8">
-            <h2 className="text-[26px] font-semibold mb-4">Upcoming events</h2>
+            <h2 className="text-[26px] font-bold tracking-tight mb-4">Upcoming events</h2>
             <div className="space-y-4">{events.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
           </section>
         )}
 
         {classes.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-[26px] font-semibold mb-4">Classes</h2>
+            <h2 className="text-[26px] font-bold tracking-tight mb-4">Classes</h2>
             <div className="space-y-4">{classes.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
           </section>
         )}
 
         {gymsNearYou.length > 0 && (
           <section className="mt-10">
-            <h2 className="text-[26px] font-semibold mb-4">Studios</h2>
+            <h2 className="text-[26px] font-bold tracking-tight mb-4">Studios</h2>
             <div className="grid grid-cols-2 gap-4">
               {gymsNearYou.map((s) => (
-                <a key={s.uuid} href={`/gym/${encodeURIComponent(s.uuid)}`} className="rounded-[28px] overflow-hidden bg-app-card">
+                <a key={s.uuid} href={`/gym/${encodeURIComponent(s.uuid)}`} className="rounded-sheet overflow-hidden bg-app-card border border-white/[0.06] transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
                   <Photo src={studioImage(s)} alt={s.name} className="w-full aspect-[4/3]" />
                   <div className="p-4">
                     <div className="font-semibold text-lg truncate">{s.name}</div>
@@ -70,7 +70,6 @@ const ExplorePage: React.FC = () => {
           <GetTheAppCard title="Ready to train?" text="Download Tamareen free, sign in with your phone number and book your first class in a minute." />
         </div>
       </div>
-      </BrandBand>
     </WebShell>
   );
 };

@@ -35,6 +35,8 @@ export default {
       fontFamily: {
         sans: ['Outfit', 'system-ui', 'sans-serif'],
         outfit: ['Outfit', 'system-ui', 'sans-serif'],
+        // Heavy slanted condensed display face for the sporty headlines.
+        display: ['Archivo', 'Outfit', 'system-ui', 'sans-serif'],
       },
     },
   },

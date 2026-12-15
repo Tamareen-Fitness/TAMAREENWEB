@@ -14,43 +14,43 @@ const Footer: React.FC = () => {
                 {/* Increased height to h-24 (approx 96px) for massive footer logo */}
                 <Logo className="h-7 w-auto" />
               </a>
-              <p className="text-neutral-500 text-sm leading-relaxed mb-6">
+              <p className="text-white/50 text-sm leading-relaxed mb-6">
                 Redefining how you move. Join the movement and access the city's top fitness destinations with one wallet.
               </p>
               <StoreBadges />
           </div>
           
           <div>
-            <h4 className="text-white font-bold mb-6">Explore</h4>
+            <h4 className="text-white font-semibold mb-5">Explore</h4>
             <ul className="space-y-4">
-              <li><a href="/#how" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">How it works</a></li>
-              <li><a href="/#features" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">Features</a></li>
-              <li><a href="/#download" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">Download</a></li>
+              <li><a href="/#how" className="text-white/50 hover:text-app-lime text-sm transition-colors">How it works</a></li>
+              <li><a href="/#features" className="text-white/50 hover:text-app-lime text-sm transition-colors">Features</a></li>
+              <li><a href="/#download" className="text-white/50 hover:text-app-lime text-sm transition-colors">Download</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-6">Support</h4>
+            <h4 className="text-white font-semibold mb-5">Support</h4>
             <ul className="space-y-4">
-              <li><a href="/#faq" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">FAQ</a></li>
-              <li><a href="/#pricing" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">Pricing</a></li>
-              <li><a href="/partners/" className="text-sm transition-colors font-bold text-brand-500/80 hover:text-brand-400">Partner with us</a></li>
-              <li><a href={`mailto:${SUPPORT_EMAIL}`} className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">{SUPPORT_EMAIL}</a></li>
-              <li><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">WhatsApp support</a></li>
-              <li><a href="/support" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">Support</a></li>
+              <li><a href="/#faq" className="text-white/50 hover:text-app-lime text-sm transition-colors">FAQ</a></li>
+              <li><a href="/#pricing" className="text-white/50 hover:text-app-lime text-sm transition-colors">Pricing</a></li>
+              <li><a href="/partners/" className="text-sm transition-colors font-semibold text-app-lime hover:text-white">Partner with us</a></li>
+              <li><a href={`mailto:${SUPPORT_EMAIL}`} className="text-white/50 hover:text-app-lime text-sm transition-colors">{SUPPORT_EMAIL}</a></li>
+              <li><a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="text-white/50 hover:text-app-lime text-sm transition-colors">WhatsApp support</a></li>
+              <li><a href="/support" className="text-white/50 hover:text-app-lime text-sm transition-colors">Support</a></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-white font-bold mb-6">Legal</h4>
+            <h4 className="text-white font-semibold mb-5">Legal</h4>
             <ul className="space-y-4">
-              <li><a href="/privacy-policy" className="text-neutral-500 hover:text-brand-400 text-sm transition-colors">Privacy Policy</a></li>
+              <li><a href="/privacy-policy" className="text-white/50 hover:text-app-lime text-sm transition-colors">Privacy Policy</a></li>
             </ul>
           </div>
         </div>
 
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-neutral-600 text-sm">
+          <p className="text-white/35 text-sm">
             © {new Date().getFullYear()} Tamareen, a JECG Ventures SAL product. All rights reserved.
           </p>
           <div className="flex space-x-6">
@@ -59,7 +59,7 @@ const Footer: React.FC = () => {
               aria-label="Tamareen on Instagram" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="text-neutral-500 hover:text-brand-400 transition-colors"
+              className="text-white/50 hover:text-app-lime transition-colors"
             >
               <Instagram className="w-5 h-5" />
             </a>

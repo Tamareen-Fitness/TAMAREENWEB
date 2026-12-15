@@ -64,7 +64,7 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; path: string 
       </div>
 
       <div className="px-6">
-        <h1 className="mt-7 text-[34px] font-semibold leading-tight">{studio.name}</h1>
+        <h1 className="mt-7 text-[34px] font-bold tracking-[-0.03em] leading-tight">{studio.name}</h1>
         {place && <p className="mt-1 text-xl text-app-muted">{place}</p>}
         {studio.description && <p className="mt-4 text-white/90 text-lg leading-relaxed whitespace-pre-line">{studio.description}</p>}
 
@@ -79,7 +79,7 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; path: string 
         )}
 
         <section className="mt-10">
-          <h2 className="text-[26px] font-semibold mb-4">{studio.hostOnly ? 'Upcoming events' : 'Classes as you go'}</h2>
+          <h2 className="text-[26px] font-bold tracking-tight mb-4">{studio.hostOnly ? 'Upcoming events' : 'Classes as you go'}</h2>
           {days.length === 0 ? (
             <p className="rounded-[28px] bg-app-card p-5 text-app-muted">
               Nothing scheduled right now. Get the app to see new {noun} as soon as they go up.

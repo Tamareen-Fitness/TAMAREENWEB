@@ -131,33 +131,31 @@ const PrivacyPolicyPage: React.FC = () => {
   }, []);
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-white">
-      <section className="border-b border-white/10 bg-[radial-gradient(circle_at_top_left,rgba(171,226,37,0.22),transparent_36%),linear-gradient(135deg,#050505_0%,#151515_52%,#0b0f08_100%)] px-5 pb-16 pt-10 sm:px-8 lg:px-12">
-        <div className="mx-auto max-w-4xl">
-          <a
-            href="/"
-            className="inline-flex items-center text-base font-black text-brand-500 transition-colors hover:text-brand-400"
-          >
-            Tamareen
-          </a>
-          <h1 className="mt-10 text-5xl font-black leading-none sm:text-6xl">
+    <main className="relative overflow-hidden text-white">
+      <section className="relative px-5 pt-36 pb-12 md:pt-44 md:pb-16 sm:px-8 lg:px-12">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] bg-[radial-gradient(circle_at_center,rgba(188,232,81,0.10)_0%,transparent_65%)] pointer-events-none" />
+        <div className="relative mx-auto max-w-4xl animate-fade-up">
+          <span className="eyebrow">Legal</span>
+          <h1 className="mt-3 display text-6xl sm:text-8xl md:text-9xl">
             Privacy Policy
           </h1>
-          <p className="mt-5 text-sm font-bold text-neutral-400">
+          <p className="mt-6 inline-flex rounded-full border border-white/10 bg-white/[0.06] px-3.5 py-1.5 text-sm font-medium text-white/60">
             Last updated: August 28, 2026
           </p>
         </div>
       </section>
 
-      <article className="mx-auto max-w-4xl px-5 py-12 sm:px-8 lg:px-12">
+      {/* The policy sits on a rounded panel, like the app's sheets */}
+      <div className="px-4 sm:px-8 lg:px-12 pb-20">
+      <article className="relative mx-auto max-w-4xl rounded-panel bg-app-surface border border-white/[0.06] px-6 py-10 sm:px-10 md:px-14 md:py-14">
         <header className="space-y-5 border-b border-white/10 pb-10">
-          <p className="text-lg leading-8 text-neutral-300">
+          <p className="text-lg leading-8 text-white/75">
             JECG VENTURES SAL (&quot;Tamareen,&quot; &quot;we,&quot; &quot;us,&quot; or
             &quot;our&quot;) operates the Tamareen mobile application and the website
             tamareen.app (together, the &quot;Service&quot;). This Privacy Policy explains
             what information we collect, how we use it, and the choices you have.
           </p>
-          <p className="text-lg leading-8 text-neutral-300">
+          <p className="text-lg leading-8 text-white/70">
             By creating an account or using Tamareen, you agree to the collection and use
             of information in accordance with this policy.
           </p>
@@ -166,23 +164,23 @@ const PrivacyPolicyPage: React.FC = () => {
         <div className="space-y-12 py-12">
           {policySections.map((section) => (
             <section key={section.title} className="space-y-5">
-              <h2 className="text-3xl font-black leading-tight text-white">
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-white">
                 {section.title}
               </h2>
 
               {section.intro ? (
-                <p className="text-base leading-8 text-neutral-300">{section.intro}</p>
+                <p className="text-base leading-8 text-white/70">{section.intro}</p>
               ) : null}
 
               {section.paragraphs?.map((paragraph) => (
-                <p key={paragraph} className="text-base leading-8 text-neutral-300">
+                <p key={paragraph} className="text-base leading-8 text-white/70">
                   {paragraph}
                 </p>
               ))}
 
               {section.blocks?.map((block) => (
-                <p key={block.label} className="text-base leading-8 text-neutral-300">
-                  <strong className="font-black text-white">{block.label}</strong>{' '}
+                <p key={block.label} className="text-base leading-8 text-white/70">
+                  <strong className="font-semibold text-white">{block.label}</strong>{' '}
                   {block.text}
                 </p>
               ))}
@@ -192,7 +190,7 @@ const PrivacyPolicyPage: React.FC = () => {
                   {section.bullets.map((bullet) => (
                     <li
                       key={bullet}
-                      className="list-disc text-base leading-7 text-neutral-300 marker:text-brand-500"
+                      className="list-disc text-base leading-7 text-white/70 marker:text-app-lime"
                     >
                       {bullet}
                     </li>
@@ -201,16 +199,16 @@ const PrivacyPolicyPage: React.FC = () => {
               ) : null}
 
               {section.outro ? (
-                <p className="text-base leading-8 text-neutral-300">{section.outro}</p>
+                <p className="text-base leading-8 text-white/70">{section.outro}</p>
               ) : null}
 
               {section.title === '8. Contact Us' ? (
-                <div className="border border-white/10 bg-white/[0.04] p-5 text-base leading-8 text-neutral-300">
-                  <p className="font-black text-white">JECG VENTURES SAL</p>
+                <div className="rounded-sheet border border-white/10 bg-white/[0.04] p-6 text-base leading-8 text-white/70">
+                  <p className="font-semibold text-white">JECG VENTURES SAL</p>
                   <p>
                     Website:{' '}
                     <a
-                      className="font-bold text-brand-500 underline-offset-4 hover:underline"
+                      className="font-medium text-app-lime underline-offset-4 hover:underline"
                       href="https://tamareen.app"
                       rel="noreferrer"
                       target="_blank"
@@ -225,6 +223,7 @@ const PrivacyPolicyPage: React.FC = () => {
           ))}
         </div>
       </article>
+      </div>
     </main>
   );
 };

@@ -2,6 +2,48 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Tamareen site look: the app's charcoal + lime palette with a sports-brand edge —
+ * heavy slanted condensed headlines, real training photos, and motion.
+ */
+@layer components {
+  /* Big upright condensed headline type (Archivo Black, condensed) — athletic, not shouty-italic. */
+  .display {
+    font-family: 'Archivo', 'Outfit', system-ui, sans-serif;
+    font-weight: 900;
+    font-stretch: 62%;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 0.84;
+  }
+  .section-title {
+    @apply display text-[44px] sm:text-6xl md:text-7xl text-white;
+  }
+  .section-title-sm {
+    @apply display text-4xl md:text-5xl text-white;
+  }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-app-lime; }
+  .section-lead { @apply text-lg leading-relaxed text-white/60; }
+  .surface-card { @apply rounded-sheet border border-white/[0.06] bg-app-surface; }
+  .icon-tile { @apply flex h-12 w-12 items-center justify-center rounded-2xl border border-white/[0.06] bg-white/[0.05] text-app-lime; }
+  .btn-lime {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-app-lime px-7 py-3.5 text-[15px] font-semibold tracking-tight text-[#141414]
+      shadow-[0_10px_30px_-12px_rgba(188,232,81,0.6)] transition-all hover:-translate-y-0.5 hover:bg-[#c8ef67] active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.06] px-7 py-3.5 text-[15px] font-semibold tracking-tight text-white
+      transition-all hover:bg-white/[0.1] active:scale-[0.98];
+  }
+  .btn-white {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-7 py-3.5 text-[15px] font-semibold tracking-tight text-[#141414]
+      transition-all hover:bg-app-lime active:scale-[0.98];
+  }
+  .chip { @apply inline-flex items-center rounded-full border border-white/10 bg-white/[0.06] px-4 py-2 text-sm font-medium text-white; }
+  /* Outlined display numbers / words. */
+  .text-outline { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28); }
+  .text-outline-lime { color: transparent; -webkit-text-stroke: 1.5px #BCE851; }
+}
+
 body {
   font-family: 'Outfit', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -16,17 +58,43 @@ body {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
+
+/* ---------- Motion ---------- */
 @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 .animate-marquee { animation: marquee 30s linear infinite; }
+.animate-marquee-rev { animation: marquee 36s linear infinite reverse; }
+
 @keyframes fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-.animate-fade-up { animation: fade-up 0.7s cubic-bezier(.2,.7,.2,1) both; }
-/* The brand mark settling in, like the app's TAMAR≡N logo intro on the login screen. */
-@keyframes brand-settle {
-  0% { opacity: 0; transform: translateY(10px) scale(0.94); }
-  60% { opacity: 1; transform: translateY(0) scale(1.012); }
-  100% { opacity: 1; transform: none; }
-}
-.animate-brand-settle { animation: brand-settle 0.9s cubic-bezier(.2,.8,.2,1) both; }
+.animate-fade-up { animation: fade-up 0.8s cubic-bezier(.16,1,.3,1) both; }
+
+/* Headline lines slam up from behind a mask, one after another. */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.04em; margin-bottom: -0.04em; }
+.line-mask > span { display: block; animation: line-up 1s cubic-bezier(.16,1,.3,1) both; }
+@keyframes line-up { from { transform: translateY(105%); } to { transform: none; } }
+
+/* Hero photo settles in slowly. */
+@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+.animate-kenburns { animation: kenburns 2.6s cubic-bezier(.16,1,.3,1) both; }
+
+/* Slot-machine digits (check-in code tile): spin twice, land on the real digit. */
+@keyframes digits { from { transform: translateY(0); } to { transform: translateY(-90%); } }
+.digit-strip { animation: digits 1s steps(9) 2 both; animation-play-state: paused; }
+.is-in .digit-strip { animation-play-state: running; }
+
+/* Scroll reveals — only when JS added .motion to <html>. */
+.motion .reveal { opacity: 0; transition: opacity .8s cubic-bezier(.16,1,.3,1), transform 1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0ms); }
+.motion .reveal[data-dir='up'] { transform: translateY(56px); }
+.motion .reveal[data-dir='left'] { transform: translateX(-70px); }
+.motion .reveal[data-dir='right'] { transform: translateX(70px); }
+.motion .reveal[data-dir='scale'] { transform: scale(.9); }
+.motion .reveal[data-dir='skew'] { transform: translateY(40px); }
+.motion .reveal.is-in { opacity: 1; transform: none; }
+
+/* A lime track that fills when its section comes into view. */
+.motion .track-fill { transform: scaleX(0); transform-origin: left; transition: transform 1.6s cubic-bezier(.16,1,.3,1) .2s; }
+.motion .is-in .track-fill { transform: scaleX(1); }
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-fade-up, .animate-brand-settle { animation: none; }
+  .animate-marquee, .animate-marquee-rev, .animate-fade-up, .line-mask > span, .animate-kenburns,
+  .digit-strip { animation: none !important; }
 }

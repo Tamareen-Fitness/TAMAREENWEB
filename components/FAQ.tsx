@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { Reveal } from './Motion';
 
 export interface FAQItem {
   question: string;
@@ -43,7 +44,7 @@ export const faqs: FAQItem[] = [
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {ranges.map(([k, v]) => (
             <div key={k} className="bg-app-surface px-3 py-2.5 rounded-2xl border border-white/[0.06] flex justify-between gap-3 text-sm">
-              <span className="text-neutral-400">{k}</span>
+              <span className="text-white/55">{k}</span>
               <span className="text-white font-semibold whitespace-nowrap">{v} cr</span>
             </div>
           ))}
@@ -70,18 +71,21 @@ const FAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-16 md:py-20 bg-app-bg border-t border-white/5">
-      <div className="max-w-3xl mx-auto px-5 sm:px-6 lg:px-8">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-semibold text-white tracking-tight mb-3">Frequently asked questions</h2>
-          <p className="text-white/55">Credits, booking and check-ins at Beirut's studios.</p>
-        </div>
+    <section id="faq" className="py-16 md:py-24 bg-app-bg">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+        <Reveal dir="skew" className="lg:sticky lg:top-28 self-start">
+          <h2 className="section-title">Got<br /><span className="text-app-lime">questions?</span></h2>
+          <p className="text-white/55 mt-5 max-w-xs">Credits, booking and check-ins at Beirut's studios.</p>
+          <a href="/support" className="mt-6 inline-flex text-sm font-semibold text-app-lime hover:underline underline-offset-4">Still stuck? Talk to us →</a>
+        </Reveal>
 
         <div className="space-y-2.5">
           {faqs.map((faq, index) => {
             const open = openIndex === index;
             return (
-              <div key={faq.question} className="bg-app-surface border border-white/[0.06] rounded-sheet overflow-hidden">
+              <Reveal key={faq.question} dir="up" delay={Math.min(index, 5) * 60}
+                className={`relative bg-app-surface border rounded-sheet overflow-hidden transition-colors ${open ? 'border-app-lime/40' : 'border-white/[0.06] hover:border-white/15'}`}>
+                <span aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-1 bg-app-lime transition-transform duration-300 origin-top ${open ? 'scale-y-100' : 'scale-y-0'}`} />
                 <h3>
                   <button
                     onClick={() => setOpenIndex(open ? null : index)}
@@ -90,16 +94,16 @@ const FAQ: React.FC = () => {
                     className="w-full flex items-center justify-between gap-6 px-5 py-4 text-left"
                   >
                     <span className="text-base md:text-lg font-semibold text-white">{faq.question}</span>
-                    <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180 text-app-lime' : 'text-white/40'}`} />
+                    <ChevronDown className={`w-5 h-5 flex-shrink-0 transition-transform duration-300 ${open ? 'rotate-180 text-app-lime' : 'text-white/40'}`} />
                   </button>
                 </h3>
                 {/* Always in the HTML (crawlable); collapsed with CSS */}
-                <div id={`faq-${index}`} className={`grid transition-[grid-template-rows] duration-200 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+                <div id={`faq-${index}`} className={`grid transition-[grid-template-rows] duration-300 ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
                   <div className="overflow-hidden">
                     <div className="px-5 pb-5 text-white/60 leading-relaxed">{faq.rich ?? <p>{faq.text}</p>}</div>
                   </div>
                 </div>
-              </div>
+              </Reveal>
             );
           })}
         </div>

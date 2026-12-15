@@ -7,8 +7,8 @@ import FAQ from './components/FAQ';
 import StudioCTA from './components/StudioCTA';
 import Footer from './components/Footer';
 import StudioLanding from './components/StudioLanding';
-import HowItWorks from './components/HowItWorks';
-import AppScreens from './components/AppScreens';
+import Story from './components/Story';
+import Statement from './components/Statement';
 import DownloadCTA from './components/DownloadCTA';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import SupportPage from './pages/public/SupportPage';
@@ -46,31 +46,30 @@ export const pageFromPath = (path: string): Page => {
   return 'user';
 };
 
-const App: React.FC<{ page: Page }> = ({ page }) => {
-  if (page === 'privacy') return <PrivacyPolicyPage />;
-  if (page === 'support') return <SupportPage />;
-  return (
-  <div className="min-h-screen bg-app-bg selection:bg-app-lime/30 font-sans">
+const App: React.FC<{ page: Page }> = ({ page }) => (
+  // Every page shares the same nav and footer, so the whole site reads as one.
+  <div className="min-h-screen overflow-x-clip bg-app-bg selection:bg-app-lime/30 font-sans">
     <Navbar />
-    <main>
-      {page === 'user' ? (
-        <>
-          <Hero />
-          <HowItWorks />
-          <AppScreens />
-          <Features />
-          <Pricing />
-          <StudioCTA />
-          <FAQ />
-          <DownloadCTA />
-        </>
-      ) : (
-        <StudioLanding />
-      )}
-    </main>
+    {page === 'privacy' ? <PrivacyPolicyPage /> : page === 'support' ? <SupportPage /> : (
+      <main>
+        {page === 'user' ? (
+          <>
+            <Hero />
+            <Story />
+            <Statement />
+            <Features />
+            <Pricing />
+            <StudioCTA />
+            <FAQ />
+            <DownloadCTA />
+          </>
+        ) : (
+          <StudioLanding />
+        )}
+      </main>
+    )}
     <Footer />
   </div>
-  );
-};
+);
 
 export default App;

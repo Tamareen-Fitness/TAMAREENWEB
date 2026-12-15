@@ -55,7 +55,7 @@ const app = {
   installUrl: [APP_STORE_URL, PLAY_STORE_URL],
   downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
   image: `${SITE_URL}/screens/home.webp`,
-  screenshot: ['home', 'map', 'bookings', 'wallet'].map((s) => `${SITE_URL}/screens/${s}.webp`),
+  screenshot: ['home', 'search', 'class', 'wallet'].map((s) => `${SITE_URL}/screens/${s}.webp`),
   publisher: { '@id': `${SITE_URL}/#organization` },
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
