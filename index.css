@@ -11,14 +11,13 @@
  * heavy slanted condensed headlines, real training photos, and motion.
  */
 @layer components {
-  /* Big upright condensed headline type (Archivo Black, condensed) — athletic, not shouty-italic. */
+  /* Headlines: Anton capitals, the same face as What's on and the studio/class pages. */
   .display {
-    font-family: 'Archivo', 'Outfit', system-ui, sans-serif;
-    font-weight: 900;
-    font-stretch: 62%;
+    font-family: 'Anton', 'Impact', system-ui, sans-serif;
+    font-weight: 400;
     text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 0.84;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
   }
   .section-title {
     @apply display text-[44px] sm:text-6xl md:text-7xl text-white;
