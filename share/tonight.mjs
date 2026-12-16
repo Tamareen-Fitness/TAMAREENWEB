@@ -65,6 +65,7 @@ export function toTonightData({ classes = [], studios = [], interests = [] }, no
       area: areaOf(s),
       slug: str(s.slug),
       cover: firstPhoto(s),
+      logo: https(s.imageUrl) || https(s.image_url),
       createdAt: str(s.created_at) || str(s.createdAt),
     }));
   const types = interests
@@ -273,6 +274,12 @@ export function buildTonight(data, now = Date.now(), query = {}) {
     });
   }
 
+  // Studios with classes this week, busiest first.
+  const studioRow = [...studios.values()]
+    .map((st) => ({ st, count: week.filter((s) => s.gymId === st.uuid).length }))
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count || a.st.name.localeCompare(b.st.name));
+
   // All classes: Today, Tomorrow and the next 4 days.
   const dayKeys = Array.from({ length: 6 }, (_, i) => addDays(todayKey, i));
   const wanted = query.day === 'today' ? todayKey : query.day === 'tomorrow' ? tomorrowKey : dayKeys.includes(query.day) ? query.day : focusKey;
@@ -288,7 +295,7 @@ export function buildTonight(data, now = Date.now(), query = {}) {
 
   return {
     now, todayKey, mode, focusKey, updatedAt: data?.updatedAt || null,
-    board, moreCount, tiles, stories, days, selectedDay: wanted, showAll: query.all === '1', typeFilter, weekCount,
+    board, moreCount, tiles, stories, studioRow, days, selectedDay: wanted, showAll: query.all === '1', typeFilter, weekCount,
     empty: !sessions.length,
     helpers: { place, photoOf, studioOf, dayWords: (k) => dayWords(k, todayKey) },
   };
@@ -421,6 +428,16 @@ function rowHtml(s, m, hidden) {
   return `<tr${hidden ? ' class="extra" hidden' : ''}><td><time datetime="${localIso(ms)}">${timeOf(ms)}</time></td><td><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${where ? `<span class="sub2">${placeHtml(st)}</span>` : ''}</td><td class="c-st">${placeHtml(st)}</td><td class="c-lv">${esc(levelOf(s))}</td><td class="c-cr">${credits(s)}</td><td><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></td></tr>`;
 }
 
+function studiosHtml(m) {
+  if (!m.studioRow.length) return '';
+  const cards = m.studioRow.map(({ st, count }) => {
+    const logo = smallPhoto(st.logo ? { url: st.logo, owner: `g:${st.uuid}` } : null, 240);
+    const mark = logo ? `<img src="${esc(logo)}" alt="" width="56" height="56" decoding="async">` : `<span class="ini" aria-hidden="true">${esc(st.name.charAt(0))}</span>`;
+    return `<li><a class="stc" href="${studioSharePath(st)}">${mark}<span class="stt"><span class="stn">${esc(st.name)}</span><span class="sta">${esc([st.area, `${count} ${count === 1 ? 'class' : 'classes'}`].filter(Boolean).join(' · '))}</span></span></a></li>`;
+  }).join('');
+  return `<section aria-labelledby="studios"><div class="sec"><h2 id="studios">Studios</h2><p>${m.studioRow.length} with classes this week</p></div><ul class="sts">${cards}</ul></section>`;
+}
+
 function allClassesHtml(m) {
   const typeQ = m.typeFilter ? `&type=${m.typeFilter.slug}` : '';
   const chips = m.days.map((d) => `<button class="chip" type="submit" name="day" value="${d.key}" aria-pressed="${d.key === m.selectedDay}" data-day="${d.key}">${esc(d.label)}</button>`).join('');
@@ -464,7 +481,7 @@ export function renderTonight(data, now = Date.now(), query = {}) {
   const hero = `<section class="hero" aria-labelledby="h1"><div class="wrap hg"><div><p class="eb">Explore · ${esc(focusDate)}</p><h1 id="h1">${m.mode === 'tonight' ? 'Tonight' : 'Tomorrow'}<br><span>${line2}</span></h1>
 <p class="lead">${m.mode === 'tonight' ? "What's starting soon across the city's studios." : "What's on tomorrow across the city's studios."} Pick one and book it in the app.</p><p class="livep"><i aria-hidden="true"></i>Live · updated ${esc(updated)}, Beirut time</p></div>
 ${m.empty ? emptyBoardHtml() : boardHtml(m)}</div></section>`;
-  const body = m.empty ? '' : `<div class="wrap">${tilesHtml(m)}${storiesHtml(m)}${allClassesHtml(m)}</div>`;
+  const body = m.empty ? '' : `<div class="wrap">${tilesHtml(m)}${storiesHtml(m)}${studiosHtml(m)}${allClassesHtml(m)}</div>`;
   return `${head(m)}<body>
 <a class="skip" href="${m.empty ? '#main' : '#all'}">Skip to classes</a>
 <header><div class="wrap hd">${LOGO}
@@ -543,6 +560,12 @@ a.st{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ui);t
 .more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .more::after{content:" →";white-space:pre}
 .filt{color:var(--mu);margin:-8px 0 12px} .filt a{display:inline-flex;align-items:center;min-height:44px;color:var(--tx);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.stc{display:flex;align-items:center;gap:16px;min-height:88px;padding:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.stc:hover{border-color:var(--ui)} .stc:hover .stn{text-decoration:underline;text-underline-offset:4px}
+.stc img,.stc .ini{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#2a2a2c}
+.stc .ini{display:flex;align-items:center;justify-content:center;font-family:A;font-size:26px;color:var(--li)}
+.stt{display:flex;flex-direction:column;min-width:0} .stn{font-size:17px;font-weight:600} .sta{font-size:15px;color:var(--mu)}
 .fr{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:0 -4px 8px;scrollbar-width:none}
 .chip{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ui);color:#e6e6e3;font-size:15px;display:inline-flex;align-items:center;white-space:nowrap}
 .chip[aria-pressed=true]{border:2px solid var(--li);color:var(--li);font-weight:600}
@@ -564,6 +587,7 @@ footer{background:var(--deep);border-top:1px solid #2a2a2c;padding:28px 0;color:
  .dep .cr{display:none} .dn .tag{margin:2px 0 2px 0;display:flex;width:max-content} .dep .when{grid-column:2;text-align:left;margin-top:-6px} .dep .btn{grid-row:1;grid-column:3} .dep .dn{grid-column:2}
  .vts{grid-template-columns:repeat(2,1fr);gap:12px} .vw{font-size:40px;left:14px;right:14px;bottom:46px} .vw.l{font-size:30px} .vw.xl{font-size:24px} .vn{left:14px;right:14px;bottom:12px;font-size:13.5px}
  .story,.story.flip{grid-template-columns:1fr;gap:8px} .story.flip .sp2{order:0} .sp2{min-height:320px} .si{left:20px;right:20px;bottom:22px}
+ .sts{grid-template-columns:1fr;gap:10px} .stc{min-height:76px;padding:12px 14px} .stc img,.stc .ini{width:48px;height:48px}
  .mini{grid-template-columns:72px minmax(0,1fr) auto;gap:12px} .mini .cr{display:none} .mt2{font-size:20px}
  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} td.c-st,td.c-lv,td.c-cr{display:none} td:first-child{width:76px;font-size:15px}
  .sub2{display:block;font-size:14px;color:var(--mu);margin-top:2px} td:last-child{width:auto}

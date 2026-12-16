@@ -64,3 +64,9 @@ test('type filter and day filter come from the address', () => {
   assert.equal(m.days.find((d) => d.key === '2026-12-19').rows.length, 1);
   assert.equal(buildTonight(data, NOW, { type: 'nope' }).typeFilter, null);
 });
+
+test('studios row: studios with classes this week, linked, with counts', () => {
+  const html = renderTonight(toTonightData(raw, NOW), NOW);
+  assert.match(html, /<h2 id="studios">Studios<\/h2><p>1 with classes this week<\/p>/);
+  assert.match(html, /<a class="stc" href="\/velo-beirut">.*<span class="stn">Vélo Beirut<\/span><span class="sta">Concorde · 2 classes<\/span>/);
+});
