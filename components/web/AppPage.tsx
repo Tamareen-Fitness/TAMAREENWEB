@@ -44,7 +44,7 @@ export const PhotoHeader: React.FC<{
           className={`h-full w-full object-cover ${i === 0 ? 'col-span-2 row-span-2' : ''} ${
             collage.length === 3 && i > 0 ? 'col-span-2' : ''
           } ${collage.length === 4 && i === 3 ? 'col-span-2' : ''}`}
-          loading={i === 0 ? 'eager' : 'lazy'}
+          loading="eager"
         />
       ))}
     </div>
