@@ -387,7 +387,7 @@ function boardHtml(m) {
 <a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
   }).join('');
   const more = m.moreCount ? `<a href="/explore/?day=${m.focusKey}#all">${m.moreCount} more ${m.mode === 'tonight' ? 'tonight' : 'tomorrow'}</a>` : '';
-  return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">${m.mode === 'tonight' ? 'Starting soon' : 'First up tomorrow'}</h2>${more}</div><ol>${rows}</ol></section>`;
+  return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">${m.mode !== 'tonight' ? 'First up tomorrow' : m.board.length && Date.parse(m.board[0].startTime) - m.now > 3 * 60 * 60_000 ? 'Up next today' : 'Starting soon'}</h2>${more}</div><ol>${rows}</ol></section>`;
 }
 
 function emptyBoardHtml() {
