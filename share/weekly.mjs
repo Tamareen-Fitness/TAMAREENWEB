@@ -69,7 +69,7 @@ const LEVELS = { easy: 'Beginner', medium: 'Intermediate', hard: 'Advanced' };
 
 /**
  * Everything the page needs for /<studio>/<class>. null = no such studio.
- * { found: false } = the studio exists but has no upcoming dates of that class.
+ * { found: false } = the studio exists but has no upcoming dates of that class (page kept, "no dates right now").
  */
 export async function loadWeekly(route, apiBase) {
   const catalog = await loadCatalog(apiBase);
@@ -79,13 +79,30 @@ export async function loadWeekly(route, apiBase) {
   const dates = weeklyDates(studioClasses, route.name);
   const studioPath = studioSharePath(studio);
   if (!dates.length) {
+    // Paused (or renamed) class: the page stays up and keeps its place in search, says
+    // so, and shows what else is on at the studio. Search engines drop it in their own time.
+    const guess = route.name.replace(/-and-/g, ' & ').replace(/-/g, ' ');
+    const label = guess.charAt(0).toUpperCase() + guess.slice(1);
+    const others = new Map();
+    for (const c of studioClasses) {
+      const p = startOf(c) > Date.now() ? weeklyPath(studio, c) : null;
+      if (p && !others.has(p)) others.set(p, nameOf(c));
+    }
     return {
       found: false,
       studio,
-      title: `${studio.name}`,
-      description: `See what's on at ${studio.name} and book with Tamareen.`,
+      title: `${label} at ${studio.name}`,
+      description: `${label} at ${studio.name} has no dates right now. See what else is on at ${studio.name} and book with Tamareen.`,
       canonicalPath: `/${studio.slug}/${route.name}`,
-      bodyHtml: `<main class="px-6 py-10 text-white"><h1>${esc(studio.name)}</h1><p>This class has no upcoming dates right now. <a href="${esc(studioPath)}">See what's on at ${esc(studio.name)}</a>.</p></main>`,
+      appPath: studio.uuid ? `/gym/${encodeURIComponent(studio.uuid)}` : '/',
+      bodyHtml: [
+        '<main class="px-6 py-10 text-white">',
+        `<p>Weekly class at <a href="${esc(studioPath)}">${esc(studio.name)}</a></p>`,
+        `<h1>${esc(label)}</h1>`,
+        `<p>No dates right now. Classes often pause and come back: <a href="${esc(studioPath)}">see what's on at ${esc(studio.name)}</a>.</p>`,
+        others.size ? `<h2>Other weekly classes at ${esc(studio.name)}</h2><ul>${[...others].map(([p, n]) => `<li><a href="${esc(p)}">${esc(n)}</a></li>`).join('')}</ul>` : '',
+        '</main>',
+      ].join(''),
     };
   }
   const next = dates[0];

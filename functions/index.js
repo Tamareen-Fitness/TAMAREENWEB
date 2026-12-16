@@ -156,15 +156,15 @@ export const sharedLink = onRequest(
       const preview = page
         ? {
           ...page,
-          noindex: !page.found,
+          noindex: false,
           image: page.ogClassId && page.image ? `${SITE_URL}/og/class/${encodeURIComponent(page.ogClassId)}.jpg?v=2` : null,
         }
         : { title: 'Tamareen', canonicalPath: weekRoute ? `/${weekRoute.studio}` : '/', noindex: true, appPath: '/' };
       if (preview.image && preview.jsonLd?.['@graph']) preview.jsonLd['@graph'].forEach((n) => { if (n['@type'] === 'Event') n.image = preview.image; });
       res.set('Content-Type', 'text/html; charset=utf-8');
-      res.set('Cache-Control', page?.found ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
-      // No upcoming dates: "not found" for search engines (it comes back when dates do); lookup failed: try later.
-      res.status(page?.found ? 200 : failed ? 503 : 404).send(fillShell(shell, { kind: 'class', id: '' }, preview));
+      res.set('Cache-Control', page ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
+      // No upcoming dates: the page stays (a paused class keeps its place); lookup failed: try later.
+      res.status(page ? 200 : 503).send(fillShell(shell, { kind: 'class', id: '' }, preview));
       return;
     }
 

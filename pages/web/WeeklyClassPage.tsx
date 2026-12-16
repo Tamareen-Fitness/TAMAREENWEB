@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import {
-  getStudioBySlug, listStudioClasses, getCatalog, classTitle, classImage, creditsLabel, Studio, ClassItem,
+  getStudioBySlug, listStudioClasses, getCatalog, classTitle, classImage, creditsLabel, isUpcoming, Studio, ClassItem,
 } from '../../config/api';
-import { weeklyDates, weeklyPattern, WeeklyRoute } from '../../share/weekly.mjs';
+import { weeklyDates, weeklyPattern, weeklyPath, WeeklyRoute } from '../../share/weekly.mjs';
 import { groupByType, typePlacePath, studioPlace } from '../../share/places.mjs';
 import { studioSharePath } from '../../share/routes.mjs';
 import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo, dots } from '../../components/web/WebShell';
@@ -41,10 +41,24 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
   const studio: Studio = res.data.studio;
   const studioHref = studioSharePath(studio);
   if (!dates.length) {
+    // Paused (or renamed) class: say so and show what else is on at the studio.
+    const others = new Map<string, string>();
+    for (const c of res.data.classes.filter(isUpcoming)) {
+      const p = weeklyPath(studio, c);
+      if (p && !others.has(p)) others.set(p, classTitle(c));
+    }
     return (
       <WebShell>
-        <MessageBlock title="No upcoming dates" text="This class has no dates scheduled right now." />
-        <p className="px-6 text-center"><a href={studioHref} className="text-app-lime font-medium">See what's on at {studio.name}</a></p>
+        <MessageBlock title="No dates right now" text={`This class at ${studio.name} has no dates scheduled. Classes often pause and come back.`} />
+        <div className="px-6 text-center">
+          {others.size > 0 && (
+            <div className="flex flex-wrap justify-center gap-2">
+              {[...others].map(([href, label]) => (
+                <a key={href} href={href} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">{label}</a>
+              ))}
+            </div>
+          )}
+        </div>
       </WebShell>
     );
   }
