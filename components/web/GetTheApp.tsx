@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import Logo from '../Logo';
 import StoreBadges from '../StoreBadges';
@@ -16,7 +17,8 @@ export const AppSheet: React.FC<{ path: string; title: string; onClose: () => vo
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  // Drawn at the top of the page (not inside the side box), so nothing on the page can sit over it.
+  return createPortal(
     <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center" role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-black/60" aria-label="Close" onClick={onClose} />
       <div className="relative w-full sm:max-w-md bg-app-card rounded-t-[28px] sm:rounded-[28px] px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] font-outfit text-white">
@@ -39,7 +41,8 @@ export const AppSheet: React.FC<{ path: string; title: string; onClose: () => vo
           <StoreBadges align="center" />
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 
