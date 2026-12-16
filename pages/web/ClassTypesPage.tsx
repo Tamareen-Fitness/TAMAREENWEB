@@ -64,7 +64,7 @@ const ClassTypesPage: React.FC<{ route: TypePlaceRoute }> = ({ route }) => {
           {live.length === 0 ? (
             <p className="mt-8 rounded-[28px] bg-app-card p-5 text-app-muted">Nothing scheduled right now. New classes go up every week.</p>
           ) : (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {live.map((t) => (
                 <a key={t.slug} href={typePlacePath(t, place)} className="rounded-[18px] bg-app-card border border-white/[0.06] p-5 transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
                   <div className="text-xl font-semibold">{t.name}</div>
@@ -104,7 +104,7 @@ const ClassTypesPage: React.FC<{ route: TypePlaceRoute }> = ({ route }) => {
         {type.studios.length > 0 && (
           <section className="mt-8">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Studios</h2>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {type.studios.map((s) => (
                 <a key={s.uuid} href={studioSharePath(s)} className="rounded-sheet overflow-hidden bg-app-card border border-white/[0.06] transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
                   <Photo src={studioImage(s)} alt={s.name} className="w-full aspect-[4/3]" />
@@ -121,7 +121,7 @@ const ClassTypesPage: React.FC<{ route: TypePlaceRoute }> = ({ route }) => {
         {next.length > 0 && (
           <section className="mt-10">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Upcoming {noun} classes</h2>
-            <div className="space-y-4">{next.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
+            <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">{next.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
           </section>
         )}
 
