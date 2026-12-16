@@ -23,6 +23,7 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-semibold mb-5">Explore</h4>
             <ul className="space-y-4">
+              <li><a href="/explore/" className="text-white/50 hover:text-app-lime text-sm transition-colors">What's on</a></li>
               <li><a href="/#how" className="text-white/50 hover:text-app-lime text-sm transition-colors">How it works</a></li>
               <li><a href="/#features" className="text-white/50 hover:text-app-lime text-sm transition-colors">Features</a></li>
               <li><a href="/#download" className="text-white/50 hover:text-app-lime text-sm transition-colors">Download</a></li>
