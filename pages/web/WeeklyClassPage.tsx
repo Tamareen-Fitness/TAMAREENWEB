@@ -1,15 +1,17 @@
 import React, { useEffect } from 'react';
 import {
-  getStudioBySlug, listStudioClasses, getCatalog, classTitle, classImage, creditsLabel, isUpcoming, Studio, ClassItem,
+  getStudioBySlug, listStudioClasses, getCatalog, classTitle, classImage, studioImage, photoList, creditsLabel, levelLabel,
+  openLabel, whenChip, isUpcoming, Studio, ClassItem,
 } from '../../config/api';
 import { weeklyDates, weeklyPattern, weeklyPath, WeeklyRoute } from '../../share/weekly.mjs';
 import { groupByType, typePlacePath, studioPlace } from '../../share/places.mjs';
 import { studioSharePath } from '../../share/routes.mjs';
-import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo, dots } from '../../components/web/WebShell';
-import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
+import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
+import { BookBar, SideFact } from '../../components/web/GetTheApp';
+import {
+  PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, ListRow, ReportLine,
+} from '../../components/web/AppPage';
 import ClassRow from '../../components/web/ClassRow';
-
-const LEVELS: Record<string, string> = { easy: 'Beginner', medium: 'Intermediate', hard: 'Advanced' };
 
 /**
  * Lasting page of a weekly class: tamareen.app/<studio>/<class>, e.g. /velo-beirut/sweat-and-tone.
@@ -70,48 +72,72 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
   const types = catalog.state === 'ready'
     ? groupByType<ClassItem, Studio>(catalog.data).filter((t) => t.classes.some((c) => c.uuid === next.uuid))
     : [];
-  const level = (next as ClassItem & { level?: string }).level;
+  const level = levelLabel(next.level);
+  const hasMap = studio.latitude != null && studio.longitude != null;
+
+  const bar = (
+    <BookBar
+      path={`class/${encodeURIComponent(next.uuid)}`}
+      primary={creditsLabel(next.credits)}
+      secondary={`Next: ${whenChip(next.startTime)}`}
+      state={next.isFull ? 'full' : 'open'}
+      sheetTitle={`Book ${name}`}
+    >
+      <SideFact label="When">{pattern}</SideFact>
+      <SideFact label="Studio"><a href={studioHref} className="hover:text-app-lime">{studio.name}</a></SideFact>
+      {next.durationMinutes ? <SideFact label="Length">{next.durationMinutes} min</SideFact> : null}
+      {level && <SideFact label="Level">{level}</SideFact>}
+    </BookBar>
+  );
 
   return (
-    <WebShell
-      header={false}
-      bar={<BookBar path={`class/${encodeURIComponent(next.uuid)}`} primary={creditsLabel(next.credits)} secondary={pattern} sheetTitle={`Book ${name}`} />}
-    >
-      <div className="relative">
-        <Photo src={classImage(next)} alt={name || ''} className="w-full aspect-[5/4] rounded-br-[56px]" />
-        <PhotoButtons backHref={studioHref} backLabel={`Back to ${studio.name}`} sharePath={`${studioHref}/${route.name}`} shareTitle={name || studio.name} />
-      </div>
+    <WebShell header={false} bar={bar}>
+      <PhotoHeader
+        photos={photoList(next.images, classImage(next))}
+        alt={name || ''}
+        ratio="class"
+        backHref={studioHref}
+        backLabel={`Back to ${studio.name}`}
+        shareTitle={name || studio.name}
+        sharePath={`${studioHref}/${route.name}`}
+      />
+      <PageSheet>
+        <p className="mb-1 text-[14px] font-semibold text-app-lime">Weekly class</p>
+        <PageTitle>{name}</PageTitle>
+        <PlaceLine><a href={studioHref} className="hover:text-white">{studio.name}</a>{place ? ` · ${place}` : ''}</PlaceLine>
+        <p className="mt-1.5 text-[16px] font-medium text-white">{pattern}</p>
+        <p className="mt-1 text-[15px] text-white/[0.62]">
+          {dots(next.durationMinutes ? `${next.durationMinutes} min` : null, level, creditsLabel(next.credits))}
+        </p>
+        {next.womenOnly && (
+          <span className="mt-3 inline-flex rounded-full border border-app-lime px-3 py-1 text-[13px] font-medium text-app-lime">Ladies only</span>
+        )}
 
-      <div className="px-6">
-        <div className="mt-7">
-          <div className="text-app-lime font-semibold mb-1">Weekly class</div>
-          <h1 className="text-[34px] font-bold tracking-[-0.03em] leading-tight">{name}</h1>
-          <p className="mt-1 text-xl text-app-muted">
-            <a href={studioHref} className="hover:text-white">{studio.name}</a>{place ? ` · ${place}` : ''}
-          </p>
-          <p className="mt-3 text-xl font-medium">{pattern}</p>
-          <p className="mt-1 text-app-muted">
-            {dots(next.durationMinutes ? `${next.durationMinutes} min` : null, level ? LEVELS[level] || null : null, creditsLabel(next.credits))}
-          </p>
+        <SectionLabel>Next dates</SectionLabel>
+        <div className="space-y-3.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
+          {dates.slice(0, 12).map((c) => <ClassRow key={c.uuid} c={{ ...c, host }} showDay studio={null} />)}
         </div>
 
         {next.description && (
-          <section className="mt-8">
-            <h2 className="text-lg text-app-muted mb-2">About this class</h2>
-            <p className="text-white/90 text-lg leading-relaxed whitespace-pre-line">{next.description}</p>
-          </section>
+          <>
+            <SectionLabel>About</SectionLabel>
+            <ReadMore text={next.description} />
+          </>
         )}
 
-        <section className="mt-10">
-          <h2 className="text-[26px] font-bold tracking-tight mb-4">Next dates</h2>
-          <div className="space-y-4">
-            {dates.slice(0, 12).map((c) => <ClassRow key={c.uuid} c={{ ...c, host }} showDay studio={null} />)}
-          </div>
-        </section>
+        {hasMap && (
+          <>
+            <SectionLabel>Location</SectionLabel>
+            <MapCard lat={Number(studio.latitude)} lng={Number(studio.longitude)} area={place || studio.name} />
+          </>
+        )}
+
+        <SectionLabel>Studio</SectionLabel>
+        <ListRow href={studioHref} image={studioImage(studio)} title={studio.name} sub={dots(place, openLabel(studio))} />
 
         {types.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-[26px] font-bold tracking-tight mb-4">More like this</h2>
+          <>
+            <SectionLabel>More like this</SectionLabel>
             <div className="flex flex-wrap gap-2">
               {types.map((t) => (
                 <a key={t.slug} href={typePlacePath(t)} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">
@@ -119,13 +145,11 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
                 </a>
               ))}
             </div>
-          </section>
+          </>
         )}
 
-        <div className="mt-10">
-          <GetTheAppCard title={`Book ${name}`} text="Download Tamareen, sign in with your phone number and book with credits. One wallet for studios across Beirut." />
-        </div>
-      </div>
+        <ReportLine />
+      </PageSheet>
     </WebShell>
   );
 };
