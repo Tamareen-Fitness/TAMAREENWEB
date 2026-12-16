@@ -8,6 +8,7 @@ import {
   dayKey, isUpcoming, longDay, whenChip, Studio, ClassItem, Amenity,
 } from '../../config/api';
 import { studioSharePath } from '../../share/routes.mjs';
+import { weeklyPath } from '../../share/weekly.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
 import { AppSheet, SideFact, SideStoreLinks } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
@@ -81,6 +82,9 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
   const next = soon[0];
   const weekEnd = Date.now() + 7 * 24 * 3600 * 1000;
   const thisWeek = soon.filter((x) => new Date(x.startTime).getTime() < weekEnd).length;
+  // One link per weekly class, to its lasting page (/<studio>/<class>).
+  const weekly = [...new Map(soon.map((c) => [weeklyPath(studio, c), String(c.name || c.title || 'Class')] as const)
+    .filter(([p]) => !!p) as [string, string][]).entries()];
 
   return (
     <WebShell header={false} bar={<FixedBar>
@@ -132,6 +136,17 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
           <>
             <SectionLabel>At the studio</SectionLabel>
             <AmenityGrid names={names} />
+          </>
+        )}
+
+        {weekly.length > 0 && (
+          <>
+            <SectionLabel>Weekly classes</SectionLabel>
+            <div className="flex flex-wrap gap-2">
+              {weekly.map(([href, label]) => (
+                <a key={href} href={href} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">{label}</a>
+              ))}
+            </div>
           </>
         )}
 

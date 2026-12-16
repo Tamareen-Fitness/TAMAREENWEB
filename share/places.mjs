@@ -137,7 +137,7 @@ const countLine = (t) => `${t.studios.length} studio${t.studios.length === 1 ? '
 
 /** Everything the page needs for /classes/<type>-<place> or /classes. null = not a page. */
 export async function loadTypePlace(route, apiBase, sharePaths) {
-  const { classSharePath, studioSharePath } = sharePaths;
+  const { classSharePath, studioSharePath, weeklyPath } = sharePaths;
   const place = PLACES.find((p) => p.slug === (route.place || PLACES[0].slug)) || PLACES[0];
   const types = groupByType(await loadCatalog(apiBase));
   const live = types.filter((t) => t.classes.length > 0);
@@ -202,7 +202,8 @@ export async function loadTypePlace(route, apiBase, sharePaths) {
       next.length
         ? `<h2>Upcoming ${esc(lower(type.name))} classes</h2><ul>${next.map((c) => {
           const s = type.studios.find((x) => x.uuid === (c.gymId || c.gym_id));
-          return `<li><a href="${esc(classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(s?.name || '')} · ${esc(when(startOf(c)))} · ${esc(credits(c.credits))}</li>`;
+          const lasting = weeklyPath ? weeklyPath(s, c) : null;
+          return `<li><a href="${esc(lasting || classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(s?.name || '')} · <a href="${esc(classSharePath(c.uuid))}">${esc(when(startOf(c)))}</a> · ${esc(credits(c.credits))}</li>`;
         }).join('')}</ul>`
         : '',
       typeLinks(type.slug) ? `<h2>Other classes in ${esc(place.name)}</h2><ul>${typeLinks(type.slug)}</ul>` : '',

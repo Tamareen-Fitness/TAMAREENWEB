@@ -9,6 +9,7 @@ const APP_STORE_ID = '6760870297';
 const TZ = 'Asia/Beirut';
 
 import { sharedRoute, routePath, isShortName, classSharePath, studioSharePath } from './routes.mjs';
+import { weeklyPath } from './weekly.mjs';
 
 export { sharedRoute };
 
@@ -87,7 +88,7 @@ export async function loadPreview(route, apiBase, opts = {}) {
     const preview = await loadPreview({ kind: 'class', id: found.id }, apiBase, opts);
     // The app only knows /class/<id>, so "Open in app" uses the long id.
     return preview
-      ? { ...preview, classId: found.id, appPath: `/class/${encodeURIComponent(found.id)}`, canonicalPath: `/class/${encodeURIComponent(found.id)}` }
+      ? { ...preview, classId: found.id, appPath: `/class/${encodeURIComponent(found.id)}`, canonicalPath: preview.canonicalPath || `/class/${encodeURIComponent(found.id)}` }
       : null;
   }
   if (route.kind === 'class') {
@@ -109,7 +110,11 @@ export async function loadPreview(route, apiBase, opts = {}) {
         : clip(`${kind} · ${facts}. Book it on Tamareen.`, 158),
       image: c.images?.[0] || c.imageUrl || studio?.imageUrl || studio?.images?.[0] || null,
     };
-    if (opts.full) Object.assign(out, classSeo(c, studio, { name, title, kind, about, url: `${SITE_URL}/class/${encodeURIComponent(c.uuid || route.id)}` }));
+    // A regular class's main address is its lasting weekly page (/<studio>/<class>):
+    // single dates come and go every week.
+    const weekly = weeklyPath(studio, c);
+    if (weekly) out.canonicalPath = weekly;
+    if (opts.full) Object.assign(out, classSeo(c, studio, { name, title, kind, about, url: `${SITE_URL}/class/${encodeURIComponent(c.uuid || route.id)}`, weekly }));
     return out;
   }
   const studio = route.kind === 'short'
@@ -119,7 +124,7 @@ export async function loadPreview(route, apiBase, opts = {}) {
   const place = placeLine(studio.area, studio.location);
   const about = clip(studio.description, 600);
   const classes = opts.full && studio.uuid
-    ? await post(apiBase, '/classes/list', { gymId: studio.uuid, pageSize: 30 }).catch(() => null)
+    ? await post(apiBase, '/classes/list', { gymId: studio.uuid, pageSize: 100 }).catch(() => null)
     : null;
   return {
     ...(opts.full ? studioSeo(studio, place, about, Array.isArray(classes) ? classes : []) : {}),
@@ -137,7 +142,7 @@ export async function loadPreview(route, apiBase, opts = {}) {
 }
 
 /** Text and search labels for a class or event page. */
-function classSeo(c, studio, { name, title, kind, about, url }) {
+function classSeo(c, studio, { name, title, kind, about, url, weekly }) {
   const start = c.startTime || c.start_time;
   const end = c.endTime || c.end_time;
   const studioName = studio?.name || c.host?.name || '';
@@ -158,6 +163,11 @@ function classSeo(c, studio, { name, title, kind, about, url }) {
     place ? `<p>${esc(place)}</p>` : '',
     facts ? `<p>${esc(facts)}</p>` : '',
     about ? `<p>${esc(about)}</p>` : '',
+    weekly
+      ? (new Date(start).getTime() > Date.now()
+        ? `<p><a href="${esc(weekly)}">All dates of ${esc(name)}</a></p>`
+        : `<p>This date has passed. <a href="${esc(weekly)}">See the next dates of ${esc(name)}</a>.</p>`)
+      : '',
     `<p>Book this ${kind.toLowerCase()} in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,
     getApp,
     '</main>',
@@ -189,6 +199,19 @@ function classSeo(c, studio, { name, title, kind, about, url }) {
   return { bodyHtml, jsonLd };
 }
 
+/** Links to the studio's weekly classes (their lasting pages), one per class name. */
+function weeklyList(studio, classes) {
+  const now = Date.now();
+  const pages = new Map();
+  for (const c of classes) {
+    const p = new Date(c?.startTime || c?.start_time).getTime() > now ? weeklyPath(studio, c) : null;
+    if (p && !pages.has(p)) pages.set(p, c.name || c.title);
+  }
+  return pages.size
+    ? `<h2>Weekly classes</h2><ul>${[...pages].map(([p, n]) => `<li><a href="${esc(p)}">${esc(n)}</a></li>`).join('')}</ul>`
+    : '';
+}
+
 /** Text and search labels for a studio (or event host) page. */
 function studioSeo(studio, place, about, classes) {
   const now = Date.now();
@@ -209,6 +232,7 @@ function studioSeo(studio, place, about, classes) {
     upcoming.length
       ? `<h2>Upcoming classes</h2><ul>${upcoming.map((c) => `<li><a href="${esc(classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(when(c.startTime || c.start_time))} · ${esc(credits(c.credits))}</li>`).join('')}</ul>`
       : '',
+    weeklyList(studio, classes),
     `<p>Book ${esc(studio.name)} classes in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,
     getApp,
     '</main>',

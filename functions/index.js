@@ -10,6 +10,7 @@ import sharp from 'sharp';
 import { fillShell, sharedRoute, loadPreview } from './preview.mjs';
 import { liveSitemap, sitemapIndex } from './sitemap.mjs';
 import { typePlaceRoute, loadTypePlace } from './places.mjs';
+import { weeklyRoute, loadWeekly, weeklyPath } from './weekly.mjs';
 import { classSharePath, studioSharePath } from './routes.mjs';
 
 const SITE_URL = 'https://tamareen.app';
@@ -110,7 +111,7 @@ export const sharedLink = onRequest(
       let failed = false;
       try {
         shell = await getShell();
-        page = await loadTypePlace(typeRoute, API_BASE, { classSharePath, studioSharePath });
+        page = await loadTypePlace(typeRoute, API_BASE, { classSharePath, studioSharePath, weeklyPath });
       } catch {
         failed = true; // server busy: shown as a generic page below, search engines told to come back
       }
@@ -126,6 +127,44 @@ export const sharedLink = onRequest(
       // An unknown type is a real "not found" for search engines (the web app still shows a
       // friendly page); a failed lookup is "try again later", so the page keeps its place.
       res.status(page ? 200 : failed ? 503 : 404).send(fillShell(shell, { kind: 'class', id: '' }, preview));
+      return;
+    }
+
+    // Lasting pages of weekly classes: /<studio short name>/<class name>, e.g. /velo-beirut/sweat-and-tone.
+    const weekRoute = weeklyRoute(req.path);
+    if (weekRoute) {
+      let page = null;
+      let shell = null;
+      let failed = false;
+      try {
+        shell = await getShell();
+        page = await loadWeekly(weekRoute, API_BASE);
+      } catch {
+        failed = true;
+      }
+      if (!shell || (!page && !failed)) {
+        // Not a studio of ours: same as any unknown address (the homepage).
+        try {
+          res.set('Content-Type', 'text/html; charset=utf-8');
+          res.set('Cache-Control', 'public, max-age=0, s-maxage=300');
+          res.status(404).send(await getHome());
+        } catch {
+          res.redirect(302, '/');
+        }
+        return;
+      }
+      const preview = page
+        ? {
+          ...page,
+          noindex: !page.found,
+          image: page.ogClassId && page.image ? `${SITE_URL}/og/class/${encodeURIComponent(page.ogClassId)}.jpg?v=2` : null,
+        }
+        : { title: 'Tamareen', canonicalPath: weekRoute ? `/${weekRoute.studio}` : '/', noindex: true, appPath: '/' };
+      if (preview.image && preview.jsonLd?.['@graph']) preview.jsonLd['@graph'].forEach((n) => { if (n['@type'] === 'Event') n.image = preview.image; });
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      res.set('Cache-Control', page?.found ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
+      // No upcoming dates: "not found" for search engines (it comes back when dates do); lookup failed: try later.
+      res.status(page?.found ? 200 : failed ? 503 : 404).send(fillShell(shell, { kind: 'class', id: '' }, preview));
       return;
     }
 

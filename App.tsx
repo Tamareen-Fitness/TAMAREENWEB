@@ -16,8 +16,10 @@ import ClassPage from './pages/web/ClassPage';
 import StudioPage from './pages/web/StudioPage';
 import ExplorePage from './pages/web/ExplorePage';
 import ClassTypesPage from './pages/web/ClassTypesPage';
+import WeeklyClassPage from './pages/web/WeeklyClassPage';
 import { sharedRoute } from './share/routes.mjs';
 import { typePlaceRoute, TypePlaceRoute } from './share/places.mjs';
+import { weeklyRoute, WeeklyRoute } from './share/weekly.mjs';
 
 
 export type Page = 'user' | 'studio' | 'privacy' | 'support';
@@ -29,12 +31,13 @@ export type WebRoute =
   | { kind: 'short'; slug: string }
   | { kind: 'code'; code: string }
   | { kind: 'explore' }
-  | TypePlaceRoute;
+  | TypePlaceRoute
+  | WeeklyRoute;
 
 export const webRouteFromPath = (path: string): WebRoute | null => {
   const p = path.replace(/\/+$/, '') || '/';
   if (p === '/explore') return { kind: 'explore' };
-  return typePlaceRoute(p) || sharedRoute(p);
+  return typePlaceRoute(p) || weeklyRoute(p) || sharedRoute(p);
 };
 
 export const WebApp: React.FC<{ route: WebRoute }> = ({ route }) => {
@@ -43,6 +46,7 @@ export const WebApp: React.FC<{ route: WebRoute }> = ({ route }) => {
   if (route.kind === 'gym') return <StudioPage id={route.id} />;
   if (route.kind === 'short') return <StudioPage slug={route.slug} />;
   if (route.kind === 'types' || route.kind === 'type') return <ClassTypesPage route={route} />;
+  if (route.kind === 'weekly') return <WeeklyClassPage route={route} />;
   return <ExplorePage />;
 };
 

@@ -105,7 +105,7 @@ export const classIdFromCode = async (code: string): Promise<string> => {
 };
 
 export const listStudioClasses = (gymId: string) =>
-  post<ClassItem[]>('/classes/list', { gymId, pageSize: 60 });
+  post<ClassItem[]>('/classes/list', { gymId, pageSize: 100 });
 
 export interface Amenity { uuid?: string; id?: string; name: string }
 export const getAmenities = () => post<Amenity[]>('/amenities/list', {});

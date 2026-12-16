@@ -8,6 +8,7 @@ import {
   openLabel, Studio, ClassDetails, ClassItem, Amenity,
 } from '../../config/api';
 import { classSharePath } from '../../share/routes.mjs';
+import { weeklyPath } from '../../share/weekly.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
 import { BookBar, SideFact } from '../../components/web/GetTheApp';
 import { TimeChip, ChipRow } from '../../components/web/Chips';
@@ -74,6 +75,8 @@ const ClassView: React.FC<{
   const names = amenityNames(studio, amenities);
   const others = similar.filter((s) => s.uuid !== c.uuid && isUpcoming(s));
   const hasMap = studio?.latitude != null && studio?.longitude != null;
+  // Regular classes have a lasting page with all their dates (/<studio>/<class>).
+  const weekly = weeklyPath(studio, c);
 
   const dates = [c, ...(details.schedules || []).filter((s) => s.uuid !== c.uuid && isUpcoming(s))]
     .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
@@ -130,7 +133,9 @@ const ClassView: React.FC<{
 
         {!upcoming && (
           <div className="mt-6 rounded-[18px] bg-app-card p-4 text-[15px] text-white/70">
-            This {kind} has already taken place.{studioId ? <> <a href={studioHref} className="text-app-lime">See what's next at {studioName || 'the studio'}</a>.</> : null}
+            This {kind} has already taken place.{weekly
+              ? <> <a href={weekly} className="text-app-lime">See the next dates of {name}</a>.</>
+              : studioId ? <> <a href={studioHref} className="text-app-lime">See what's next at {studioName || 'the studio'}</a>.</> : null}
           </div>
         )}
 
@@ -148,6 +153,7 @@ const ClassView: React.FC<{
               ))}
               {moreDates > 0 && <TimeChip state="more" label={`+${moreDates}`} onClick={() => setShowAll(true)} />}
             </ChipRow>
+            {weekly && <a href={weekly} className="mt-3 inline-block text-[15px] font-medium text-app-lime hover:underline">All dates of {name}</a>}
           </>
         )}
 
