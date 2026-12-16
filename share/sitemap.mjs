@@ -20,6 +20,20 @@ async function post(apiBase, path, body) {
   return data;
 }
 
+/**
+ * Every item of a list, page by page (the server gives at most 100 at a time).
+ * Stops at `maxPages` so a fault can't loop forever (100 x 200 = 20,000 items).
+ */
+async function postAll(apiBase, path, body, maxPages = 200) {
+  const all = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const items = await post(apiBase, path, { ...body, page, pageSize: 100 });
+    all.push(...items);
+    if (items.length < 100) break;
+  }
+  return all;
+}
+
 /** /sitemap.xml: points at the fixed pages and the live list. */
 export function sitemapIndex() {
   const now = new Date().toISOString();
@@ -34,8 +48,8 @@ export function sitemapIndex() {
 /** /sitemap-live.xml: studios (their main address) and upcoming classes. */
 export async function liveSitemap(apiBase) {
   const [studios, classes] = await Promise.all([
-    post(apiBase, '/gyms/list', { includeHostOnly: true, pageSize: 500 }),
-    post(apiBase, '/classes/list', { pageSize: 500 }),
+    postAll(apiBase, '/gyms/list', { includeHostOnly: true }),
+    postAll(apiBase, '/classes/list', {}),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const now = Date.now();
