@@ -26,6 +26,7 @@ const Navbar: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const navLinks = [
+    { name: "What's on", href: '/explore/' },
     { name: 'How it works', href: '/#how' },
     { name: 'Features', href: '/#features' },
     { name: 'Pricing', href: '/#pricing' },

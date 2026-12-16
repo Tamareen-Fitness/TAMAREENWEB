@@ -49,6 +49,9 @@ const Hero: React.FC = () => {
             <a href="#how" className="inline-flex items-center gap-1 text-[15px] font-semibold text-white hover:text-app-lime transition-colors">
               See how it works <ChevronRight className="h-4 w-4" />
             </a>
+            <a href="/explore/" className="inline-flex items-center gap-1 text-[15px] font-semibold text-app-lime hover:text-white transition-colors">
+              See what's on in Beirut <ChevronRight className="h-4 w-4" />
+            </a>
           </div>
         </div>
         <StoreBadges className="mt-8 hidden md:flex animate-fade-up [animation-delay:700ms]" />
