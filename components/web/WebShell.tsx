@@ -3,6 +3,7 @@ import { ChevronLeft, Share } from 'lucide-react';
 import Logo from '../Logo';
 import { NotFoundError, sized, retryOriginal } from '../../config/api';
 import { rectButton } from './BookButton';
+import { detectStore } from '../../config/links';
 
 const OUTFIT_HREF = 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap';
 
@@ -17,38 +18,78 @@ const useOutfitFont = () => {
   }, []);
 };
 
+const NAV = [
+  { name: 'How it works', href: '/#how' },
+  { name: 'Features', href: '/#features' },
+  { name: 'Pricing', href: '/#pricing' },
+  { name: 'Explore', href: '/explore/' },
+  { name: 'FAQ', href: '/#faq' },
+];
+
+/** "Download app" goes straight to the right store on phones, else to the homepage's download section. */
+const DownloadApp: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const [href, setHref] = useState('/#download');
+  useEffect(() => { const s = detectStore(); if (s) setHref(s); }, []);
+  return <a href={href} className={`inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl bg-[#B4E443] px-3.5 text-[15px] font-semibold text-[#121212] ${className}`}><span className="lg:hidden">Get the app</span><span className="hidden lg:inline">Download app</span></a>;
+};
+
 /**
- * Frame for the public web pages, styled like the app: charcoal background, Outfit,
- * no site header over full-bleed photos. `bar` is the sticky bottom bar.
- * On computers (lg and up) the page widens: the site header always shows, the content
- * sits on the left and the bar becomes a box that stays beside it on the right.
+ * Frame for the studio and class pages, in What's on's look: the same header and footer,
+ * charcoal #1e1e1f, Anton headlines. On phones the header keeps an Explore button.
+ * `bar` is the booking bar (sticky at the bottom on phones, a box beside the page on computers).
  */
-export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNode; header?: boolean }> = ({ children, bar, header = true }) => {
+export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNode; header?: boolean }> = ({ children, bar }) => {
   useOutfitFont();
   return (
-    <div className="min-h-screen bg-app-bg font-outfit text-white selection:bg-app-lime/30">
-      <header className={`sticky top-0 z-[70] bg-app-bg/95 backdrop-blur-xl ${header ? '' : 'hidden lg:block'}`}>
-        <div className="max-w-2xl lg:max-w-6xl mx-auto px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between">
-          <a href="/" aria-label="Tamareen home"><Logo className="h-5 w-auto" /></a>
-          <nav className="flex items-center gap-6">
-            <a href="/explore/" className="text-sm text-white/60 hover:text-white font-medium transition-colors">Explore</a>
-            <a href="/partners/" className="hidden lg:inline text-sm text-white/60 hover:text-white font-medium transition-colors">For studios</a>
+    <div className="tonight min-h-screen font-outfit selection:bg-[#B4E443]/30">
+      <a href="#main" className="absolute left-4 -top-16 z-[90] rounded-xl bg-[#B4E443] px-4 py-3 font-semibold text-[#121212] focus:top-3">Skip to content</a>
+      <header className="sticky top-0 z-[70] border-b border-[#2c2c2e] bg-[rgba(18,18,18,0.94)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 lg:h-[76px] lg:px-8">
+          <a href="/" aria-label="Tamareen home" className="flex min-h-[44px] items-center">
+            <img src="/brand/tamareen-logo.svg" alt="" width={148} height={20} className="h-[18px] w-auto lg:h-6" />
+          </a>
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex gap-1.5">
+              {NAV.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} className="inline-flex min-h-[44px] items-center rounded-[10px] px-3 text-[16px] text-[#c2c2be] hover:text-white">{l.name}</a>
+                </li>
+              ))}
+            </ul>
           </nav>
+          <div className="flex items-center gap-2.5">
+            <a href="/explore/" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl border border-[#8e8e91] px-3.5 text-[15px] font-semibold text-white lg:hidden">Explore</a>
+            <a href="/partners/" className="hidden min-h-[44px] items-center rounded-xl border border-[#8e8e91] px-[18px] text-[15px] font-semibold text-white lg:inline-flex">Partner with us</a>
+            <DownloadApp className="lg:px-[18px]" />
+          </div>
         </div>
       </header>
       <main
-        className={`max-w-2xl mx-auto pb-10 lg:max-w-6xl lg:px-8 ${
-          bar ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pt-6' : ''
+        id="main"
+        className={`mx-auto max-w-2xl pb-10 lg:max-w-[1240px] lg:px-8 ${
+          bar ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12 lg:pt-8' : ''
         }`}
       >
         <div className="min-w-0">{children}</div>
-        {bar && <aside className="lg:sticky lg:top-24 lg:self-start">{bar}</aside>}
+        {bar && <aside className="lg:sticky lg:top-28 lg:self-start">{bar}</aside>}
       </main>
-      <footer className="max-w-2xl lg:max-w-6xl mx-auto px-6 lg:px-8 pb-36 lg:pb-12 text-sm text-app-grey flex flex-wrap gap-x-5 gap-y-2">
-        <a href="/" className="hover:text-white">Tamareen</a>
-        <a href="/partners/" className="hover:text-white">For studios</a>
-        <a href="/support/" className="hover:text-white">Support</a>
-        <a href="/privacy-policy/" className="hover:text-white">Privacy</a>
+      <footer className="mt-16 border-t border-[#2a2a2c] bg-[#121212] pb-32 text-[15px] text-[#c2c2be] lg:pb-0">
+        <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-4 px-4 py-7 lg:px-8">
+          <div className="flex flex-wrap items-center gap-5">
+            <a href="/" aria-label="Tamareen home" className="inline-flex min-h-[44px] items-center">
+              <img src="/brand/tamareen-logo.svg" alt="" width={133} height={18} className="h-[18px] w-auto" />
+            </a>
+            <p>© {new Date().getFullYear()} Tamareen, a JECG Ventures SAL product</p>
+          </div>
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-1">
+              <li><a href="/explore/" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-white">Explore</a></li>
+              <li><a href="/privacy-policy" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-white">Privacy</a></li>
+              <li><a href="/support" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-white">Support</a></li>
+              <li><a href="/partners/" className="inline-flex min-h-[44px] items-center px-2.5 hover:text-white">For studios</a></li>
+            </ul>
+          </nav>
+        </div>
       </footer>
     </div>
   );

@@ -1,4 +1,8 @@
 @tailwind base;
+
+/* Anton (headlines of What's on, studio and class pages), served from /fonts. */
+@font-face{font-family:'Anton';src:url(/fonts/anton-latin.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Anton';src:url(/fonts/anton-latin-ext.woff2) format('woff2');font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @tailwind components;
 @tailwind utilities;
 
@@ -98,3 +102,14 @@ body {
   .animate-marquee, .animate-marquee-rev, .animate-fade-up, .line-mask > span, .animate-kenburns,
   .digit-strip { animation: none !important; }
 }
+
+/* Studio and class pages in What's on's colours (docs/explore-v3.html). */
+.tonight { background:#1e1e1f; color:#f5f5f3; }
+.tonight .bg-app-bg { background-color:#1e1e1f; }
+.tonight .bg-app-card { background-color:#19191a; }
+.tonight :focus-visible { outline:3px solid #B4E443; outline-offset:3px; border-radius:12px; }
+/* Grey text at What's on's secondary grey (#c2c2be, 7:1+ on these backgrounds - WCAG AAA). */
+.tonight .text-white\/45, .tonight .text-white\/50, .tonight .text-white\/55, .tonight .text-white\/60,
+.tonight .text-white\/65, .tonight .text-white\/70, .tonight .text-white\/\[0\.62\], .tonight .text-white\/\[0\.65\],
+.tonight .text-\[\#A3A3A0\], .tonight .text-app-grey, .tonight .text-app-muted { color:#c2c2be; }
+.tonight .bg-\[\#272628\] { background-color:#19191a; }

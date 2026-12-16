@@ -37,6 +37,7 @@ export default {
         outfit: ['Outfit', 'system-ui', 'sans-serif'],
         // Heavy slanted condensed display face for the sporty headlines.
         display: ['Archivo', 'Outfit', 'system-ui', 'sans-serif'],
+        anton: ['Anton', 'Impact', 'system-ui', 'sans-serif'],
       },
     },
   },

@@ -15,7 +15,7 @@ import { TimeChip, ChipRow } from '../../components/web/Chips';
 import ClassRow from '../../components/web/ClassRow';
 import { amenityNames } from './StudioPage';
 import {
-  PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
+  PhotoHeader, PageSheet, PageTitle, Eyebrow, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
   ListRow, SideScroll, ReportLine,
 } from '../../components/web/AppPage';
 
@@ -154,8 +154,9 @@ const ClassView: React.FC<{
         sharePath={classSharePath(c.uuid)}
       />
       <PageSheet>
-        {isEvent && <p className="mb-1 text-[14px] font-semibold text-app-lime">Event</p>}
-        <PageTitle>{name}</PageTitle>
+        <Eyebrow>{dots(isEvent ? 'Event' : 'Class', c.startTime ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Beirut', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(c.startTime)) : null)}</Eyebrow>
+        {/* With the Ladies only tag below, "… - Ladies Only" isn't repeated in the big title. */}
+        <PageTitle>{c.womenOnly ? name.replace(/\s*[-–—|(:]*\s*(ladies|women)[\s-]*only\)?\s*$/i, '').trim() || name : name}</PageTitle>
         {(studioName || area) && (
           <PlaceLine>{dots(hosted && studioName ? `Hosted by ${studioName}` : studioName, area)}</PlaceLine>
         )}

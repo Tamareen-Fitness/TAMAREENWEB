@@ -104,7 +104,13 @@ const Navbar: React.FC = () => {
             </div>
 
             {/* MOBILE NAVIGATION BUTTONS */}
-            <div className="xl:hidden z-[110] flex items-center gap-4">
+            <div className="xl:hidden z-[110] flex items-center gap-3">
+               <a
+                  href="/explore/"
+                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-white/25 bg-white/[0.06] px-4 text-[15px] font-semibold text-white active:scale-95 transition-all"
+               >
+                  Explore
+               </a>
                <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                   className="text-white p-2.5 sm:p-3 rounded-2xl bg-white/[0.08] border border-white/10 active:scale-90 transition-all flex items-center justify-center"

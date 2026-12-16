@@ -13,7 +13,7 @@ import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../compo
 import { AppSheet, SideFact, SideStoreLinks } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
 import {
-  PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
+  PhotoHeader, PageSheet, PageTitle, Eyebrow, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
   sortAmenities, SideScroll, StudioCard, ReportLine, FixedBar, BarButton,
 } from '../../components/web/AppPage';
 
@@ -115,6 +115,7 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
         sharePath={studioSharePath(studio)}
       />
       <PageSheet>
+        <Eyebrow>{dots('Studio', studio.area)}</Eyebrow>
         <PageTitle>{studio.name}</PageTitle>
         {place && <PlaceLine>{place}</PlaceLine>}
 

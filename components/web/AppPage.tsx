@@ -55,6 +55,9 @@ export const PhotoHeader: React.FC<{
       {shown.length > 0 ? (
         <div
           ref={strip}
+          tabIndex={0}
+          role="region"
+          aria-label={`Photos of ${alt}`}
           className={`absolute inset-0 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${desktop ? 'lg:hidden' : ''}`}
           onScroll={(e) => {
             const el = e.currentTarget;
@@ -132,17 +135,23 @@ export const PageSheet: React.FC<{ children: React.ReactNode }> = ({ children })
   <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px] lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-9 lg:[&_p]:text-[17px] lg:[&_p]:leading-7">{children}</div>
 );
 
+/** Lime eyebrow over the title, like What's on ("STUDIO · ACHRAFIEH"). */
+export const Eyebrow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="mb-2.5 text-[13px] font-semibold uppercase tracking-[0.14em] text-[#B4E443] lg:text-[14px]">{children}</p>
+);
+
+/** Anton capitals, as on What's on. */
 export const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h1 className="text-[27px] font-semibold leading-[33px] text-white lg:text-[40px] lg:leading-[46px]">{children}</h1>
+  <h1 className="font-anton text-[44px] font-normal uppercase leading-[0.95] tracking-[0.2px] text-[#f5f5f3] [overflow-wrap:anywhere] lg:text-[72px] lg:leading-[0.9]">{children}</h1>
 );
 
 /** Grey line under the title: "Achrafieh · Open", "Test Studio A · Achrafieh". */
 export const PlaceLine: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="mt-1.5 text-[16px] text-white/[0.62] lg:mt-2 lg:!text-[19px]">{children}</p>
+  <p className="mt-3 text-[17px] text-[#c2c2be] lg:mt-4 lg:!text-[19px]">{children}</p>
 );
 
 export const SectionLabel: React.FC<{ children: React.ReactNode; first?: boolean }> = ({ children }) => (
-  <h2 className="mb-2 mt-[26px] text-[14px] font-normal text-white/55 lg:mb-4 lg:mt-12 lg:border-t lg:border-white/[0.08] lg:pt-10 lg:text-[22px] lg:font-semibold lg:text-white">{children}</h2>
+  <h2 className="mb-3 mt-10 font-anton text-[32px] font-normal uppercase leading-none text-[#f5f5f3] lg:mb-5 lg:mt-14 lg:border-t lg:border-[#3a393c] lg:pt-10 lg:text-[44px]">{children}</h2>
 );
 
 /** Paragraph cut at 5 lines with "Read more", like the app's About. */
