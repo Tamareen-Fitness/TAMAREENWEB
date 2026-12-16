@@ -9,6 +9,8 @@ import { onRequest } from 'firebase-functions/v2/https';
 import sharp from 'sharp';
 import { fillShell, sharedRoute, loadPreview } from './preview.mjs';
 import { liveSitemap, sitemapIndex } from './sitemap.mjs';
+import { typePlaceRoute, loadTypePlace } from './places.mjs';
+import { classSharePath, studioSharePath } from './routes.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 const API_BASE = 'https://tamareen-backend-main-ba4d4212e3eb.herokuapp.com';
@@ -97,6 +99,33 @@ export const sharedLink = onRequest(
       } catch {
         res.redirect(302, '/sitemap-pages.xml');
       }
+      return;
+    }
+
+    // "Type + place" pages: /classes (overview) and /classes/<type>-<place>, e.g. /classes/yoga-beirut.
+    const typeRoute = typePlaceRoute(req.path);
+    if (typeRoute) {
+      let page = null;
+      let shell = null;
+      let failed = false;
+      try {
+        shell = await getShell();
+        page = await loadTypePlace(typeRoute, API_BASE, { classSharePath, studioSharePath });
+      } catch {
+        failed = true; // server busy: shown as a generic page below, search engines told to come back
+      }
+      if (!shell) {
+        res.redirect(302, '/explore/');
+        return;
+      }
+      const preview = page
+        ? { ...page, noindex: !page.indexable, appPath: '/' }
+        : { title: 'Fitness classes in Beirut', description: 'Book fitness classes in Beirut with one Tamareen credit wallet.', canonicalPath: '/classes', noindex: true, appPath: '/' };
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      res.set('Cache-Control', page ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
+      // An unknown type is a real "not found" for search engines (the web app still shows a
+      // friendly page); a failed lookup is "try again later", so the page keeps its place.
+      res.status(page ? 200 : failed ? 503 : 404).send(fillShell(shell, { kind: 'class', id: '' }, preview));
       return;
     }
 

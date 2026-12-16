@@ -43,6 +43,8 @@ export interface ClassItem {
   level?: string | null;
   womenOnly?: boolean;
   host?: { uuid: string; name: string; imageUrl?: string | null; area?: string | null; hostOnly?: boolean } | null;
+  /** Class types (interest ids) the studio ticked. */
+  categories?: string[];
 }
 
 export interface ClassDetails {
@@ -113,6 +115,27 @@ export const getSimilarStudios = async (gymId: string) =>
 
 export const getSimilarClasses = async (classId: string) =>
   (await post<{ items: ClassItem[] }>('/class/similar', { classId, page: 1, pageSize: 10 }))?.items || [];
+
+/** Every item of a list, 100 at a time (the server's page size). */
+const postAll = async <T,>(path: string, body: object, maxPages = 20): Promise<T[]> => {
+  const all: T[] = [];
+  for (let page = 1; page <= maxPages; page += 1) {
+    const items = await post<T[]>(path, { ...body, page, pageSize: 100 });
+    all.push(...(items || []));
+    if (!items || items.length < 100) break;
+  }
+  return all;
+};
+
+/** What the "type + place" pages need: class types, upcoming classes and studios. */
+export const getCatalog = async () => {
+  const [interests, classes, studios] = await Promise.all([
+    post<{ id: string; name: string }[]>('/interests/list', { pageSize: 1000 }),
+    postAll<ClassItem>('/classes/list', {}),
+    postAll<Studio>('/gyms/list', { includeHostOnly: true }),
+  ]);
+  return { interests: interests || [], classes, studios };
+};
 
 export interface HomeData {
   upcomingEvents: ClassItem[];

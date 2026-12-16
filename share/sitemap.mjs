@@ -1,8 +1,10 @@
 // Sitemaps for search engines, the way big class marketplaces do it: only pages that
-// last. Every live studio, plus upcoming one-off events. Single dates of regular
+// last. Every live studio, every class type with upcoming classes (/classes/yoga-beirut),
+// plus upcoming one-off events. Single dates of regular
 // classes aren't listed (they expire within days); they stay reachable from their
 // studio's page and from shared links. Plain JS, used by the hosting function.
 import { studioSharePath } from './routes.mjs';
+import { typePlaceSitemapPaths } from './places.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 
@@ -49,9 +51,12 @@ export function sitemapIndex() {
 
 /** /sitemap-live.xml: studios (their main address) and upcoming events. */
 export async function liveSitemap(apiBase) {
-  const [studios, events] = await Promise.all([
+  const [studios, events, typePages] = await Promise.all([
     postAll(apiBase, '/gyms/list', { includeHostOnly: true }),
     postAll(apiBase, '/classes/list', { eventsOnly: true }),
+    // "Type + place" pages (/classes/yoga-beirut): only types with upcoming classes.
+    // A fault here must not cost the studios and events their listing.
+    typePlaceSitemapPaths(apiBase).catch(() => []),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const now = Date.now();
@@ -59,6 +64,9 @@ export async function liveSitemap(apiBase) {
   for (const g of studios) {
     if (!g?.uuid || g.inactive || g.deleted) continue;
     urls.set(`${SITE_URL}${studioSharePath(g)}`, { lastmod: today, priority: '0.8' });
+  }
+  for (const p of typePages) {
+    urls.set(`${SITE_URL}${p}`, { lastmod: today, priority: p === '/classes' ? '0.8' : '0.7' });
   }
   for (const c of events) {
     const start = new Date(c?.startTime || c?.start_time).getTime();

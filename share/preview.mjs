@@ -242,7 +242,7 @@ export function renderSharedHead(route, preview) {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
     `<link rel="canonical" href="${url}" />`,
-    `<meta name="robots" content="${preview ? 'index, follow, max-image-preview:large' : 'noindex'}" />`,
+    `<meta name="robots" content="${preview && !preview.noindex ? 'index, follow, max-image-preview:large' : 'noindex'}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Tamareen" />`,
     `<meta property="og:url" content="${url}" />`,

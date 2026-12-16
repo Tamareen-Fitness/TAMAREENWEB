@@ -22,6 +22,7 @@
 
 - [Home](https://tamareen.app/): what Tamareen is, how booking works, credit packs and FAQ.
 - [What's on in Beirut](https://tamareen.app/explore/): upcoming classes and events at partner studios.
+- [Fitness classes in Beirut by type](https://tamareen.app/classes): one page per class type (yoga, pilates, dance, cycling, HIIT and more) with the studios that run it and their next classes, e.g. https://tamareen.app/classes/yoga-beirut.
 - [For studios](https://tamareen.app/partners/): how pilates, yoga and fitness studios in Beirut can partner with Tamareen.
 - [Support](https://tamareen.app/support/): help with accounts, bookings and payments.
 - [Privacy policy](https://tamareen.app/privacy-policy/)

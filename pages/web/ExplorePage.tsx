@@ -34,6 +34,7 @@ const ExplorePage: React.FC = () => {
         <span className="eyebrow mt-6">Explore</span>
         <h1 className="mt-2 display text-[56px] sm:text-7xl">What's on <span className="text-app-lime">in Beirut</span></h1>
         <p className="mt-3 text-lg text-app-muted">Classes, events and studios on Tamareen. Book them in the app.</p>
+        <a href="/classes" className="mt-4 inline-block text-app-lime font-medium hover:underline">Browse by type: yoga, pilates, dance and more →</a>
 
         {events.length > 0 && (
           <section className="mt-8">
