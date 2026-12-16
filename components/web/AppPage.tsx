@@ -171,6 +171,19 @@ const mapsUrl = (lat: number, lng: number) => `https://www.google.com/maps/searc
  * images, so the map shows in every browser, darkened to match the page.
  */
 const MAP_ZOOM = 15;
+const GOOGLE_EMBED_KEY = String(import.meta.env.VITE_GOOGLE_MAPS_EMBED_KEY || '');
+
+/** Google's free embedded map (English names), centred on the studio, no Google pin or card. */
+const GoogleMap: React.FC<{ lat: number; lng: number; area: string }> = ({ lat, lng, area }) => (
+  <iframe
+    title={`Map of ${area}`}
+    src={`https://www.google.com/maps/embed/v1/view?key=${encodeURIComponent(GOOGLE_EMBED_KEY)}&center=${lat},${lng}&zoom=16&language=en&region=LB`}
+    className="pointer-events-none absolute inset-0 h-full w-full border-0"
+    loading="lazy"
+    referrerPolicy="strict-origin-when-cross-origin"
+    tabIndex={-1}
+  />
+);
 const OsmTiles: React.FC<{ lat: number; lng: number }> = ({ lat, lng }) => {
   const n = 2 ** MAP_ZOOM;
   const x = ((lng + 180) / 360) * n;
@@ -206,9 +219,9 @@ export const MapCard: React.FC<{ lat: number; lng: number; area: string; classNa
   return (
     <div className={`overflow-hidden rounded-[18px] bg-white/[0.06] ${className}`}>
       <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Map of ${area}: open directions`} className="relative block h-[150px] overflow-hidden lg:h-[260px]">
-        <OsmTiles lat={lat} lng={lng} />
+        {GOOGLE_EMBED_KEY ? <GoogleMap lat={lat} lng={lng} area={area} /> : <OsmTiles lat={lat} lng={lng} />}
         <span className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#1c1c1c] bg-app-lime shadow-[0_0_0_6px_rgba(171,226,37,0.25)]" />
-        <span className="absolute bottom-1 right-2 text-[10px] text-white/50">© OpenStreetMap</span>
+        {!GOOGLE_EMBED_KEY && <span className="absolute bottom-1 right-2 text-[10px] text-white/50">© OpenStreetMap</span>}
       </a>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
         <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-white">{area}</span>
