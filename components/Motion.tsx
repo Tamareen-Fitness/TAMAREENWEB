@@ -30,9 +30,12 @@ type RevealProps = {
  */
 export const Reveal: React.FC<RevealProps> = ({ as: Tag = 'div', dir = 'up', delay = 0, className = '', children, ...rest }) => {
   const ref = useRef<HTMLElement>(null);
-  useInView(ref, () => ref.current?.classList.add('is-in'));
+  // Kept in React state (not only added to the element), so a re-render with a new
+  // className - e.g. an FAQ card opening - doesn't wipe it and hide the card again.
+  const [shown, setShown] = useState(false);
+  useInView(ref, () => { ref.current?.classList.add('is-in'); setShown(true); });
   return (
-    <Tag ref={ref} data-dir={dir} className={`reveal ${className}`} style={{ '--d': `${delay}ms` } as React.CSSProperties} {...rest}>
+    <Tag ref={ref} data-dir={dir} className={`reveal ${shown ? 'is-in ' : ''}${className}`} style={{ '--d': `${delay}ms` } as React.CSSProperties} {...rest}>
       {children}
     </Tag>
   );
