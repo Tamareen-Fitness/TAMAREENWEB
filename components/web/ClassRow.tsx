@@ -27,12 +27,12 @@ const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | nu
             {c.durationMinutes ? `${c.durationMinutes} min` : ''}
             {level && (c.isEvent || c.durationMinutes) ? ' · ' : ''}
             {level && <span className="text-app-lime font-medium">{level}</span>}
-            {c.womenOnly && <>{c.isEvent || c.durationMinutes || level ? ' · ' : ''}<span className="text-app-lime font-medium">Ladies only</span></>}
           </div>
           {studioLine && <div className="text-[12px] text-[#A3A3A0] truncate mt-px">{studioLine}</div>}
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
             <TimeChip size="card" state={c.isFull ? 'muted' : 'chosen'} label={showDay ? whenChip(c.startTime) : formatTime(c.startTime)} />
             {spots && <span className="text-[11px] text-[#A3A3A0]">{spots}</span>}
+            {c.womenOnly && <span className="inline-flex items-center rounded-full bg-[rgba(20,20,20,0.85)] px-2.5 py-0.5 text-[11px] font-medium text-white">Ladies only</span>}
           </div>
           <div className="mt-2.5 flex items-center">
             <span className="text-[13px] font-semibold text-[#F5F5F3]">{creditsLabel(c.credits)}</span>

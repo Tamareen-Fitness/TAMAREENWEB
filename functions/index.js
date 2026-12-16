@@ -58,8 +58,7 @@ async function fetchExplore() {
   if (!data) throw new Error('home: no data');
   return toPublicExplore(data);
 }
-async function getExplore() {
-  if (exploreCache.list && Date.now() - exploreCache.at < EXPLORE_FRESH_MS) return freshen(exploreCache.list);
+async function refreshExplore() {
   try {
     exploreFetch ||= fetchExplore().finally(() => { exploreFetch = null; });
     const list = await exploreFetch;
@@ -75,6 +74,14 @@ async function getExplore() {
       if (saved) exploreCache = { list: saved, at: Date.now() - EXPLORE_FRESH_MS + 10_000 };
     }
   }
+}
+async function getExplore() {
+  if (exploreCache.list) {
+    // Old copy: answer with it now, refresh behind the scenes, so a slow backend never slows the page.
+    if (Date.now() - exploreCache.at >= EXPLORE_FRESH_MS) refreshExplore();
+    return freshen(exploreCache.list);
+  }
+  await refreshExplore();
   return freshen(exploreCache.list || { events: [], classes: [], studios: [], updatedAt: null });
 }
 

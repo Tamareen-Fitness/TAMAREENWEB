@@ -128,7 +128,7 @@ const ClassView: React.FC<{
           {dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, creditsLabel(c.credits))}
         </p>
         {c.womenOnly && (
-          <span className="mt-3 inline-flex rounded-full border border-app-lime px-3 py-1 text-[13px] font-medium text-app-lime">Ladies only</span>
+          <span className="mt-3 inline-flex rounded-full bg-[rgba(20,20,20,0.85)] px-3 py-1 text-[13px] font-medium text-white">Ladies only</span>
         )}
 
         {!upcoming && (
