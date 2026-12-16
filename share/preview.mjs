@@ -57,10 +57,10 @@ export async function loadPreview(route, apiBase) {
     const name = c.name || c.title || 'Class';
     const studioName = studio?.name || c.host?.name;
     const kind = c.isEvent ? 'Event' : 'Class';
-    const facts = [when(c.startTime || c.start_time), credits(c.credits), studio?.area].filter(Boolean).join(' · ');
+    const facts = [when(c.startTime || c.start_time), studio?.area, credits(c.credits)].filter(Boolean).join(' · ');
     return {
       title: studioName ? `${name} ${c.isEvent && studio?.hostOnly ? 'hosted by' : 'at'} ${studioName}` : name,
-      description: clip(`${kind} · ${facts}. ${c.description || 'Book it on Tamareen.'}`, 200),
+      description: clip(`${kind} · ${facts}. Book it on Tamareen.`, 140),
       image: c.images?.[0] || c.imageUrl || studio?.imageUrl || studio?.images?.[0] || null,
     };
   }
@@ -69,7 +69,7 @@ export async function loadPreview(route, apiBase) {
   const place = placeLine(studio.area, studio.location);
   return {
     title: studio.name,
-    description: clip(`${place ? `${place}. ` : ''}${studio.description || 'Book classes here with Tamareen.'}`, 200),
+    description: clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
     image: studio.imageUrl || studio.images?.[0] || null,
   };
 }
@@ -81,7 +81,7 @@ export function renderSharedHead(route, preview) {
   const ogTitle = preview ? preview.title : 'Tamareen';
   const description = preview?.description || 'Book pilates, reformer, yoga, boxing and dance classes in Beirut with one credit wallet.';
   const image = preview?.image && /^https:\/\//.test(preview.image) ? preview.image : DEFAULT_IMAGE;
-  const big = image === DEFAULT_IMAGE;
+  const big = image === DEFAULT_IMAGE || image.startsWith(`${SITE_URL}/og/`);
   return [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,

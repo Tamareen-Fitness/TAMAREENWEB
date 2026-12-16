@@ -6,6 +6,7 @@
 // apps can't use. So the preview points at a short, permanent tamareen.app address
 // (/og/class/<id>.jpg, /og/gym/<id>.jpg) and this function fetches a fresh copy.
 import { onRequest } from 'firebase-functions/v2/https';
+import sharp from 'sharp';
 import { fillShell, sharedRoute, loadPreview } from './preview.mjs';
 
 const SITE_URL = 'https://tamareen.app';
@@ -24,6 +25,26 @@ async function getShell() {
 
 const OG_PATH = /^\/og\/(class|gym)\/([^/]+?)\.jpg$/;
 
+/**
+ * Every preview photo becomes a 1200x630 card (the shape WhatsApp, iMessage and
+ * Instagram expect). Class photos fill it, cropped around the people; studio logos
+ * and small images sit centred on the app's charcoal instead of being cut off.
+ */
+async function toCard(buf, kind) {
+  const W = 1200, H = 630;
+  const meta = await sharp(buf).metadata();
+  const isLogo = kind === 'gym' || (meta.width || 0) < 600;
+  if (!isLogo) {
+    return sharp(buf).rotate().resize(W, H, { fit: 'cover', position: sharp.strategy.attention }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  }
+  const side = 420;
+  const logo = await sharp(buf).rotate().resize(side, side, { fit: 'contain', background: '#333333' }).toBuffer();
+  return sharp({ create: { width: W, height: H, channels: 3, background: '#333333' } })
+    .composite([{ input: logo, left: Math.round((W - side) / 2), top: Math.round((H - side) / 2) }])
+    .jpeg({ quality: 85, mozjpeg: true })
+    .toBuffer();
+}
+
 async function sendPhoto(kind, id, res) {
   const preview = await loadPreview({ kind, id }, API_BASE).catch(() => null);
   const src = preview?.image && /^https:\/\//.test(preview.image) ? preview.image : `${SITE_URL}/brand/og-image.png`;
@@ -32,9 +53,10 @@ async function sendPhoto(kind, id, res) {
     res.redirect(302, `${SITE_URL}/brand/og-image.png`);
     return;
   }
-  res.set('Content-Type', img.headers.get('content-type') || 'image/jpeg');
+  const out = await toCard(Buffer.from(await img.arrayBuffer()), kind);
+  res.set('Content-Type', 'image/jpeg');
   res.set('Cache-Control', 'public, max-age=86400, s-maxage=86400');
-  res.status(200).send(Buffer.from(await img.arrayBuffer()));
+  res.status(200).send(out);
 }
 
 export const sharedLink = onRequest(
@@ -60,7 +82,7 @@ export const sharedLink = onRequest(
       const route = sharedRoute(req.path);
       if (route) {
         const preview = await loadPreview(route, API_BASE).catch(() => null);
-        if (preview?.image) preview.image = `${SITE_URL}/og/${route.kind}/${encodeURIComponent(route.id)}.jpg`;
+        if (preview?.image) preview.image = `${SITE_URL}/og/${route.kind}/${encodeURIComponent(route.id)}.jpg?v=2`;
         html = fillShell(shell, route, preview);
         found = !!preview;
       }
