@@ -1,20 +1,29 @@
+// Studio page, laid out like the app's studio screen (Screens/GymDetails):
+// photos, name, "Area · Open", About, Location, At the studio, Similar studios,
+// and a "View schedule" bar that opens the app's schedule screen (Screens/GymSchedule).
 import React, { useEffect, useMemo, useState } from 'react';
-import { MapPin } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  getStudio, listStudioClasses, studioImage, dayKey, dayChipLabel, isUpcoming, placeLine, Studio, ClassItem,
+  getStudio, listStudioClasses, getAmenities, getSimilarStudios, studioImage, photoList, openLabel,
+  dayKey, isUpcoming, longDay, Studio, ClassItem, Amenity,
 } from '../../config/api';
-import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
-import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
+import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
+import { AppSheet } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
-import { DayChip, ChipRow } from '../../components/web/Chips';
+import {
+  PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
+  sortAmenities, SideScroll, StudioCard, ReportLine, FixedBar, BarButton,
+} from '../../components/web/AppPage';
 
 const StudioPage: React.FC<{ id: string }> = ({ id }) => {
   const res = useLoad(async () => {
-    const [studio, classes] = await Promise.all([
+    const [studio, classes, amenities, similar] = await Promise.all([
       getStudio(id),
       listStudioClasses(id).catch(() => [] as ClassItem[]),
+      getAmenities().catch(() => [] as Amenity[]),
+      getSimilarStudios(id).catch(() => [] as Studio[]),
     ]);
-    return { studio, classes };
+    return { studio, classes, amenities, similar };
   }, [id]);
 
   const name = res.state === 'ready' ? res.data.studio.name : null;
@@ -29,80 +38,179 @@ const StudioPage: React.FC<{ id: string }> = ({ id }) => {
   if (res.state === 'error') {
     return <WebShell><MessageBlock title="Couldn't load this studio" text="Please check your connection and try again." /></WebShell>;
   }
-  return <StudioView studio={res.data.studio} classes={res.data.classes} path={`gym/${encodeURIComponent(id)}`} />;
+  return <StudioView {...res.data} />;
 };
 
-const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; path: string }> = ({ studio, classes, path }) => {
-  const place = placeLine(studio.area, studio.location);
-  const mapUrl = studio.latitude != null && studio.longitude != null
-    ? `https://www.google.com/maps/search/?api=1&query=${studio.latitude},${studio.longitude}`
-    : null;
-  const noun = studio.hostOnly ? 'events' : 'classes';
+/** Amenity ids on the studio → names from the amenity list (older studios hold names). */
+export const amenityNames = (studio: Studio | null | undefined, list: Amenity[]) =>
+  sortAmenities(
+    (studio?.amenities || []).map((a) => {
+      const hit = list.find((x) => (x.uuid || x.id) === a || x.name.toLowerCase() === String(a).toLowerCase());
+      if (hit) return hit.name;
+      return /^[0-9a-f-]{20,}$/i.test(String(a)) ? '' : String(a); // unknown id: leave out
+    }),
+  );
 
-  const days = useMemo(() => {
-    const out: { key: string; label: string; items: ClassItem[] }[] = [];
-    const sorted = classes.filter(isUpcoming).sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-    for (const c of sorted) {
-      const key = dayKey(c.startTime);
-      let day = out.find((d) => d.key === key);
-      if (!day) out.push((day = { key, label: dayChipLabel(c.startTime), items: [] }));
-      day.items.push(c);
-    }
-    return out;
-  }, [classes]);
-  const [picked, setPicked] = useState<string | null>(null);
-  const day = days.find((d) => d.key === picked) || days[0];
+const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Amenity[]; similar: Studio[] }> = ({
+  studio, classes, amenities, similar,
+}) => {
+  // "#schedule" opens the schedule screen, so the phone's back button closes it.
+  const [schedule, setSchedule] = useState(() => typeof window !== 'undefined' && window.location.hash === '#schedule');
+  useEffect(() => {
+    const onHash = () => setSchedule(window.location.hash === '#schedule');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const openSchedule = () => { window.location.hash = 'schedule'; };
+  const closeSchedule = () => {
+    if (window.history.length > 1) window.history.back();
+    else { window.location.hash = ''; setSchedule(false); }
+  };
+
+  if (schedule) return <ScheduleView studio={studio} classes={classes} onBack={closeSchedule} />;
+
+  const place = dots(studio.area || studio.location, openLabel(studio));
+  const names = amenityNames(studio, amenities);
+  const others = similar.filter((s) => s.uuid !== studio.uuid);
+  const hasMap = studio.latitude != null && studio.longitude != null;
 
   return (
-    <WebShell
-      header={false}
-      bar={<BookBar path={path} primary={studio.name} secondary={place || undefined} sheetTitle={`Book at ${studio.name}`} />}
-    >
-      <div className="relative">
-        <Photo src={studioImage(studio)} alt={studio.name} className="w-full aspect-[5/4] rounded-br-[56px]" />
-        <PhotoButtons backHref="/explore/" backLabel="Back to Explore" />
-      </div>
+    <WebShell header={false} bar={<FixedBar><BarButton onClick={openSchedule}>View schedule</BarButton></FixedBar>}>
+      <PhotoHeader
+        photos={photoList(studio.images, studioImage(studio))}
+        alt={studio.name}
+        ratio="studio"
+        backHref="/explore/"
+        backLabel="Back to Explore"
+        shareTitle={studio.name}
+      />
+      <PageSheet>
+        <PageTitle>{studio.name}</PageTitle>
+        {place && <PlaceLine>{place}</PlaceLine>}
 
-      <div className="px-6">
-        <h1 className="mt-7 text-[34px] font-bold tracking-[-0.03em] leading-tight">{studio.name}</h1>
-        {place && <p className="mt-1 text-xl text-app-muted">{place}</p>}
-        {studio.description && <p className="mt-4 text-white/90 text-lg leading-relaxed whitespace-pre-line">{studio.description}</p>}
-
-        {mapUrl && (
-          <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center gap-3 rounded-[28px] bg-app-card p-4">
-            <span className="w-11 h-11 rounded-full bg-app-lime/15 text-app-lime flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></span>
-            <span className="min-w-0">
-              <span className="block font-semibold">Directions</span>
-              <span className="block text-app-muted truncate">{place || 'Open in Maps'}</span>
-            </span>
-          </a>
+        {studio.description && (
+          <>
+            <SectionLabel>About</SectionLabel>
+            <ReadMore text={studio.description} />
+          </>
         )}
 
-        <section className="mt-10">
-          <h2 className="text-[26px] font-bold tracking-tight mb-4">{studio.hostOnly ? 'Upcoming events' : 'Classes as you go'}</h2>
-          {days.length === 0 ? (
-            <p className="rounded-[28px] bg-app-card p-5 text-app-muted">
-              Nothing scheduled right now. Get the app to see new {noun} as soon as they go up.
-            </p>
-          ) : (
-            <>
-              <ChipRow role="tablist" className="mb-3.5">
-                {days.map((d) => (
-                  <DayChip key={d.key} label={d.label} selected={d.key === day.key} onClick={() => setPicked(d.key)} />
-                ))}
-              </ChipRow>
-              <div className="space-y-3.5">
-                {day.items.map((c) => <ClassRow key={c.uuid} c={c} studio={null} />)}
-              </div>
-            </>
-          )}
-        </section>
+        {hasMap && (
+          <>
+            <SectionLabel>Location</SectionLabel>
+            <MapCard lat={Number(studio.latitude)} lng={Number(studio.longitude)} area={studio.area || studio.name} />
+          </>
+        )}
 
-        <div className="mt-10">
-          <GetTheAppCard title={`Train at ${studio.name}`} text="Download Tamareen to book here and at other studios across Beirut, all with one credit wallet." />
+        {names.length > 0 && (
+          <>
+            <SectionLabel>At the studio</SectionLabel>
+            <AmenityGrid names={names} />
+          </>
+        )}
+
+        {others.length > 0 && (
+          <>
+            <SectionLabel>Similar studios</SectionLabel>
+            <SideScroll>{others.map((s) => <StudioCard key={s.uuid} studio={s} />)}</SideScroll>
+          </>
+        )}
+
+        <ReportLine />
+      </PageSheet>
+    </WebShell>
+  );
+};
+
+const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const TZ = 'Asia/Beirut';
+/** Midday in Beirut on a "YYYY-MM-DD" day, so adding days never slips across midnight. */
+const atNoon = (key: string) => new Date(`${key}T12:00:00+02:00`);
+const addDays = (key: string, n: number) => dayKey(new Date(atNoon(key).getTime() + n * 86400000).toISOString());
+const weekday = (key: string) => atNoon(key).getUTCDay();
+
+/**
+ * The app's studio schedule screen: back button and studio name, a week of days
+ * (lime circle on the chosen day, a dot under days with classes), the chosen
+ * day as "Wednesday, Dec 16", and that day's classes.
+ */
+const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () => void }> = ({ studio, classes, onBack }) => {
+  const today = dayKey(new Date().toISOString());
+  const upcoming = useMemo(
+    () => classes.filter(isUpcoming).sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()),
+    [classes],
+  );
+  const daysWithClasses = useMemo(() => new Set(upcoming.map((c) => dayKey(c.startTime))), [upcoming]);
+  const [selected, setSelected] = useState(() => (upcoming[0] ? dayKey(upcoming[0].startTime) : today));
+  const [booking, setBooking] = useState<ClassItem | null>(null);
+  const weekStart = addDays(selected, -weekday(selected));
+  const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const month = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'long', year: 'numeric' }).format(atNoon(selected));
+  const items = upcoming.filter((c) => dayKey(c.startTime) === selected);
+  const studioLine = dots(studio.name, studio.area);
+  const prevWeek = addDays(selected, -7) < today ? today : addDays(selected, -7);
+
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+
+  return (
+    <div className="min-h-screen bg-app-bg font-outfit text-white">
+      <div className="mx-auto max-w-2xl">
+        <div className="flex items-center gap-3 px-5 pb-2 pt-4">
+          <button type="button" onClick={onBack} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
+            <ArrowLeft className="h-[18px] w-[18px]" />
+          </button>
+          <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold">{studio.name}</h1>
+        </div>
+
+        <div className="px-5 pt-3">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Previous week" onClick={() => setSelected(prevWeek)} disabled={weekStart <= today}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] disabled:opacity-30">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <span className="text-[22px] font-semibold">{month}</span>
+            <button type="button" aria-label="Next week" onClick={() => setSelected(addDays(selected, 7))}
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08]">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+          <div className="mt-4 grid grid-cols-7 text-center" role="tablist" aria-label="Days">
+            {week.map((k) => (
+              <span key={`l-${k}`} className="pb-2 text-[14px] text-white/50">{DAY_LETTERS[weekday(k)]}</span>
+            ))}
+            {week.map((k) => {
+              const isSel = k === selected;
+              return (
+                <button key={k} type="button" role="tab" aria-selected={isSel} disabled={k < today} onClick={() => setSelected(k)}
+                  className="flex flex-col items-center disabled:opacity-30">
+                  <span className={`flex h-11 w-11 items-center justify-center rounded-full text-[18px] ${isSel ? 'bg-app-lime font-semibold text-[#141414]' : 'font-medium text-white'}`}>
+                    {Number(k.slice(8))}
+                  </span>
+                  <span className={`mt-1 h-1.5 w-1.5 rounded-full ${daysWithClasses.has(k) ? 'bg-app-lime' : 'bg-transparent'}`} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5 min-h-screen rounded-t-[34px] bg-app-card px-5 pb-16 pt-6">
+          <p className="mb-3.5 text-[17px] font-medium text-white/[0.84]">{longDay(atNoon(selected).toISOString())}</p>
+          {items.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="text-[20px] font-semibold">No classes on this date</p>
+              <p className="mt-2 text-[15px] text-white/[0.68]">Try another day to see this studio schedule.</p>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {items.map((c) => <ClassRow key={c.uuid} c={c} studio={studioLine} onBook={() => setBooking(c)} />)}
+            </div>
+          )}
         </div>
       </div>
-    </WebShell>
+      {booking && (
+        <AppSheet path={`class/${encodeURIComponent(booking.uuid)}`} title={`Book ${booking.name || 'this class'}`} onClose={() => setBooking(null)} />
+      )}
+    </div>
   );
 };
 

@@ -1,19 +1,32 @@
+// Class / event page, laid out like the app's class screen (Screens/ClassDetails):
+// photos, name, "Studio · Area", "60 min · Beginner · 8 credits", Dates, Location,
+// About, At the studio, Cancellation, Studio row, Similar classes, and the Book bar.
 import React, { useEffect, useState } from 'react';
-import { MapPin } from 'lucide-react';
 import {
-  getClassDetails, getStudio, classTitle, classImage, formatShortDay, formatTime, whenChip,
-  creditsLabel, isUpcoming, freeCancelLabel, placeLine, Studio, ClassDetails,
+  getClassDetails, getStudio, getAmenities, getSimilarClasses, classTitle, classImage, studioImage,
+  photoList, formatShortDay, formatTime, whenChip, creditsLabel, levelLabel, isUpcoming, freeCancelLabel,
+  openLabel, Studio, ClassDetails, ClassItem, Amenity,
 } from '../../config/api';
-import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo, dots } from '../../components/web/WebShell';
-import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
+import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
+import { BookBar } from '../../components/web/GetTheApp';
 import { TimeChip, ChipRow } from '../../components/web/Chips';
+import ClassRow from '../../components/web/ClassRow';
+import { amenityNames } from './StudioPage';
+import {
+  PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
+  ListRow, SideScroll, ReportLine,
+} from '../../components/web/AppPage';
 
 const ClassPage: React.FC<{ id: string }> = ({ id }) => {
   const res = useLoad(async () => {
     const details = await getClassDetails(id);
     const gymId = details.class.gymId || details.class.host?.uuid;
-    const studio = gymId ? await getStudio(gymId).catch(() => null) : null;
-    return { details, studio };
+    const [studio, amenities, similar] = await Promise.all([
+      gymId ? getStudio(gymId).catch(() => null) : Promise.resolve(null),
+      getAmenities().catch(() => [] as Amenity[]),
+      getSimilarClasses(id).catch(() => [] as ClassItem[]),
+    ]);
+    return { details, studio, amenities, similar };
   }, [id]);
 
   const title = res.state === 'ready' ? classTitle(res.data.details.class) : null;
@@ -28,10 +41,18 @@ const ClassPage: React.FC<{ id: string }> = ({ id }) => {
   if (res.state === 'error') {
     return <WebShell><MessageBlock title="Couldn't load this class" text="Please check your connection and try again." /></WebShell>;
   }
-  return <ClassView details={res.data.details} studio={res.data.studio} path={`class/${encodeURIComponent(id)}`} />;
+  return <ClassView {...res.data} path={`class/${encodeURIComponent(id)}`} />;
 };
 
-const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: string }> = ({ details, studio, path }) => {
+/** The app's cancellation wording (Screens/ClassDetails). */
+const cancelText = (hours: number) =>
+  hours > 0
+    ? `Free up to ${hours} hour${hours === 1 ? '' : 's'} before. After that, or if you miss it, the credits are used.`
+    : 'Free until the class starts. If you miss it, the credits are used.';
+
+const ClassView: React.FC<{
+  details: ClassDetails; studio: Studio | null; amenities: Amenity[]; similar: ClassItem[]; path: string;
+}> = ({ details, studio, amenities, similar, path }) => {
   const c = details.class;
   const name = classTitle(c);
   const isEvent = !!c.isEvent;
@@ -40,30 +61,32 @@ const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: 
   const studioName = studio?.name || c.host?.name || null;
   const studioId = studio?.uuid || c.gymId || c.host?.uuid;
   const studioHref = studioId ? `/gym/${encodeURIComponent(studioId)}` : '/explore/';
-  const area = placeLine(studio?.area || c.host?.area, studio?.location || c.location);
-  const hostedBy = isEvent && !!(studio?.hostOnly ?? c.host?.hostOnly);
+  const area = studio?.area || c.host?.area || '';
+  const hosted = !!(studio?.hostOnly ?? c.host?.hostOnly);
   const seatsLeft = Number(details.seatsLeft ?? c.seatsLeft ?? 0);
+  const graceHours = Number(studio?.cancellationGracePeriodHours ?? 0);
+  const level = levelLabel(c.level);
+  const names = amenityNames(studio, amenities);
+  const others = similar.filter((s) => s.uuid !== c.uuid && isUpcoming(s));
+  const hasMap = studio?.latitude != null && studio?.longitude != null;
+
   const dates = [c, ...(details.schedules || []).filter((s) => s.uuid !== c.uuid && isUpcoming(s))]
     .sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
-  // Like the app: two dates (the chosen one always among them), then "+ more Sessions".
+  // Like the app: two dates (the chosen one always among them), then "+N".
   const [showAll, setShowAll] = useState(false);
   const chosenIndex = dates.findIndex((s) => s.uuid === c.uuid);
   const chipDates = showAll || dates.length <= 3
     ? dates
     : chosenIndex >= 2 ? [dates[0], dates[chosenIndex]] : dates.slice(0, 2);
   const moreDates = dates.length - chipDates.length;
-  const mapUrl = studio?.latitude != null && studio?.longitude != null
-    ? `https://www.google.com/maps/search/?api=1&query=${studio.latitude},${studio.longitude}`
-    : null;
 
-  // Bottom bar like the app: free-cancel line (else day and time), low spots in red under 3.
-  const cancelLine = freeCancelLabel(c.startTime, Number(studio?.cancellationGracePeriodHours ?? 0));
+  // The app's bottom bar: credits, low spots in red under 3, free-cancel line (else day and time).
   const bar = upcoming ? (
     <BookBar
       path={path}
       primary={creditsLabel(c.credits)}
       spots={!details.isFull && seatsLeft > 0 && seatsLeft < 3 ? `${seatsLeft} ${seatsLeft === 1 ? 'spot' : 'spots'} left` : undefined}
-      secondary={cancelLine || `${formatShortDay(c.startTime)} · ${formatTime(c.startTime)}`}
+      secondary={freeCancelLabel(c.startTime, graceHours) || `${formatShortDay(c.startTime)} · ${formatTime(c.startTime)}`}
       state={details.isFull ? 'full' : 'open'}
       sheetTitle={`Book ${name}`}
     />
@@ -71,41 +94,37 @@ const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: 
 
   return (
     <WebShell header={false} bar={bar}>
-      <div className="relative">
-        <Photo src={classImage(c)} alt={name} className={`w-full rounded-br-[56px] ${isEvent ? 'aspect-[4/5]' : 'aspect-[5/4]'}`} />
-        <PhotoButtons backHref={studioHref} backLabel={studioName ? `Back to ${studioName}` : 'Back'} />
-      </div>
-
-      <div className="px-6">
-        <div className="mt-7">
-          {isEvent && <div className="text-app-lime font-semibold mb-1">Event</div>}
-          <h1 className="text-[34px] font-bold tracking-[-0.03em] leading-tight">{name}</h1>
-          {studioName && (
-            <p className="mt-1 text-xl text-app-muted">
-              {hostedBy ? 'Hosted by ' : ''}<a href={studioHref} className="hover:text-white">{studioName}</a>
-              {area ? ` · ${area}` : ''}
-            </p>
-          )}
-          <p className="mt-3 text-xl font-medium">
-            {dots(c.durationMinutes ? `${c.durationMinutes} min` : null, creditsLabel(c.credits))}
-          </p>
-          {upcoming && (
-            <p className="mt-1 text-app-muted">
-              {details.isFull ? 'Full · join the waitlist in the app' : seatsLeft > 0 ? `${seatsLeft} spot${seatsLeft === 1 ? '' : 's'} left` : ''}
-            </p>
-          )}
-        </div>
+      <PhotoHeader
+        photos={photoList(c.images, classImage(c))}
+        alt={name}
+        ratio="class"
+        backHref={studioHref}
+        backLabel={studioName ? `Back to ${studioName}` : 'Back'}
+        shareTitle={name}
+      />
+      <PageSheet>
+        {isEvent && <p className="mb-1 text-[14px] font-semibold text-app-lime">Event</p>}
+        <PageTitle>{name}</PageTitle>
+        {(studioName || area) && (
+          <PlaceLine>{dots(hosted && studioName ? `Hosted by ${studioName}` : studioName, area)}</PlaceLine>
+        )}
+        <p className="mt-1.5 text-[16px] font-medium text-white">
+          {dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, creditsLabel(c.credits))}
+        </p>
+        {c.womenOnly && (
+          <span className="mt-3 inline-flex rounded-full border border-app-lime px-3 py-1 text-[13px] font-medium text-app-lime">Ladies only</span>
+        )}
 
         {!upcoming && (
-          <div className="mt-6 rounded-2xl bg-app-card p-4 text-app-muted">
+          <div className="mt-6 rounded-[18px] bg-app-card p-4 text-[15px] text-white/70">
             This {kind} has already taken place.{studioId ? <> <a href={studioHref} className="text-app-lime">See what's next at {studioName || 'the studio'}</a>.</> : null}
           </div>
         )}
 
         {upcoming && dates.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-lg text-app-muted mb-3">Dates</h2>
-            <ChipRow>
+          <>
+            <SectionLabel>Dates</SectionLabel>
+            <ChipRow className="!-mx-5 !px-5">
               {chipDates.map((s) => (
                 <TimeChip
                   key={s.uuid}
@@ -114,40 +133,61 @@ const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: 
                   label={whenChip(s.startTime)}
                 />
               ))}
-              {moreDates > 0 && <TimeChip state="more" label="+ more Sessions" onClick={() => setShowAll(true)} />}
+              {moreDates > 0 && <TimeChip state="more" label={`+${moreDates}`} onClick={() => setShowAll(true)} />}
             </ChipRow>
-          </section>
+          </>
+        )}
+
+        {hasMap && (
+          <MapCard className="mt-5" lat={Number(studio!.latitude)} lng={Number(studio!.longitude)} area={area || studioName || 'Location'} />
         )}
 
         {c.description && (
-          <section className="mt-8">
-            <h2 className="text-lg text-app-muted mb-2">About this {kind}</h2>
-            <p className="text-white/90 text-lg leading-relaxed whitespace-pre-line">{c.description}</p>
-          </section>
+          <>
+            <SectionLabel>About</SectionLabel>
+            <ReadMore text={c.description} />
+          </>
         )}
 
-        {(area || mapUrl) && (
-          <a
-            href={mapUrl || studioHref}
-            target={mapUrl ? '_blank' : undefined}
-            rel={mapUrl ? 'noopener noreferrer' : undefined}
-            className="mt-8 flex items-center gap-3 rounded-[28px] bg-app-card p-4"
-          >
-            <span className="w-11 h-11 rounded-full bg-app-lime/15 text-app-lime flex items-center justify-center shrink-0"><MapPin className="w-5 h-5" /></span>
-            <span className="min-w-0">
-              <span className="block font-semibold truncate">{studioName || 'Location'}</span>
-              <span className="block text-app-muted truncate">{mapUrl ? `${area || 'Open in Maps'} · Directions` : area}</span>
-            </span>
-          </a>
+        {names.length > 0 && (
+          <>
+            <SectionLabel>At the studio</SectionLabel>
+            <AmenityGrid names={names} />
+          </>
         )}
 
-        <div className="mt-8">
-          <GetTheAppCard
-            title={upcoming ? 'Book your spot in the app' : 'Find your next class'}
-            text="Download Tamareen, sign in with your phone number and book with credits. One wallet for studios across Beirut."
-          />
-        </div>
-      </div>
+        {upcoming && (
+          <>
+            <SectionLabel>Cancellation</SectionLabel>
+            <p className="text-[16px] leading-6 text-white/90">{cancelText(graceHours)}</p>
+          </>
+        )}
+
+        {studioName && (
+          <>
+            <SectionLabel>{hosted ? 'Hosted by' : 'Studio'}</SectionLabel>
+            <ListRow
+              href={studioHref}
+              image={studio ? studioImage(studio) : c.host?.imageUrl}
+              title={studioName}
+              sub={dots(area, studio ? openLabel(studio) : '')}
+            />
+          </>
+        )}
+
+        {others.length > 0 && (
+          <>
+            <SectionLabel>Similar classes</SectionLabel>
+            <SideScroll>
+              {others.map((s) => (
+                <ClassRow key={s.uuid} c={s} showDay className="w-[300px] shrink-0" />
+              ))}
+            </SideScroll>
+          </>
+        )}
+
+        <ReportLine />
+      </PageSheet>
     </WebShell>
   );
 };

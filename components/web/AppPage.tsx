@@ -1,0 +1,295 @@
+// Building blocks for the class and studio pages, copied from the app's screens
+// (tamareen-mobile release-2.3.0-b43: Screens/ClassDetails, Screens/GymDetails,
+// Components/Cards/GymCard). Sizes are the app's, at a 375px-wide phone.
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  ArrowLeft, Share, ChevronRight, Wifi, Lock, ShowerHead, Car, Droplets, Bath, Coffee, Shirt,
+  Dumbbell, Snowflake, Accessibility, Baby, Sparkles, Check,
+} from 'lucide-react';
+import Logo from '../Logo';
+import { Studio, studioImage, openLabel } from '../../config/api';
+import { rectButton } from './BookButton';
+
+/**
+ * Photo header: swipe through every photo, small dots under them, round back and
+ * share buttons on top. With no photo, the Tamareen logo on charcoal (the app shows
+ * the studio logo or its first letter).
+ */
+export const PhotoHeader: React.FC<{
+  photos: string[];
+  alt: string;
+  ratio: 'studio' | 'class';
+  backHref: string;
+  backLabel: string;
+  shareTitle: string;
+}> = ({ photos, alt, ratio, backHref, backLabel, shareTitle }) => {
+  const [index, setIndex] = useState(0);
+  const [broken, setBroken] = useState<string[]>([]);
+  const shown = photos.filter((p) => !broken.includes(p));
+  const strip = useRef<HTMLDivElement>(null);
+  // The app: studio header 260pt, class header 300pt tall, on a 375pt-wide phone.
+  const aspect = ratio === 'studio' ? 'aspect-[375/260]' : 'aspect-[375/300]';
+  return (
+    <div className={`relative ${aspect} w-full overflow-hidden bg-[#2a2a2a]`}>
+      {shown.length > 0 ? (
+        <div
+          ref={strip}
+          className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
+          }}
+        >
+          {shown.map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt={i === 0 ? alt : ''}
+              onError={() => setBroken((b) => [...b, src])}
+              className="h-full w-full shrink-0 snap-center object-cover"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center pt-10" role="img" aria-label={alt}>
+          <Logo variant="icon" className="w-24 h-auto" />
+        </div>
+      )}
+      {shown.length > 1 && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[54px] flex justify-center gap-1.5">
+          {shown.map((src, i) => (
+            <span key={src} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-[18px] bg-white' : 'w-1.5 bg-white/50'}`} />
+          ))}
+        </div>
+      )}
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-4">
+        <a href={backHref} aria-label={backLabel} className="flex h-10 w-10 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+          <ArrowLeft className="h-[18px] w-[18px] text-white" />
+        </a>
+        <ShareButton title={shareTitle} />
+      </div>
+    </div>
+  );
+};
+
+/** Share like the app: the phone's share sheet, or copy the link on a computer. */
+const ShareButton: React.FC<{ title: string }> = ({ title }) => {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const t = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const onShare = async () => {
+    const url = window.location.href.split('#')[0];
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      /* closed the share sheet */
+    }
+  };
+  return (
+    <div className="relative">
+      <button type="button" onClick={onShare} aria-label="Share" className="flex h-10 w-10 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+        <Share className="h-[18px] w-[18px] text-white" />
+      </button>
+      {copied && (
+        <span className="absolute right-0 top-12 whitespace-nowrap rounded-full bg-black/80 px-3 py-1.5 text-[13px] text-white">Link copied</span>
+      )}
+    </div>
+  );
+};
+
+/** The page that slides over the photo's lower edge, both top corners round (40). */
+export const PageSheet: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px]">{children}</div>
+);
+
+export const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <h1 className="text-[27px] font-semibold leading-[33px] text-white">{children}</h1>
+);
+
+/** Grey line under the title: "Achrafieh · Open", "Test Studio A · Achrafieh". */
+export const PlaceLine: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <p className="mt-1.5 text-[16px] text-white/[0.62]">{children}</p>
+);
+
+export const SectionLabel: React.FC<{ children: React.ReactNode; first?: boolean }> = ({ children }) => (
+  <h2 className="mb-2 mt-[26px] text-[14px] font-normal text-white/55">{children}</h2>
+);
+
+/** Paragraph cut at 5 lines with "Read more", like the app's About. */
+export const ReadMore: React.FC<{ text: string }> = ({ text }) => {
+  const [open, setOpen] = useState(false);
+  const [long, setLong] = useState(false);
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) setLong(el.scrollHeight > el.clientHeight + 2);
+  }, [text]);
+  return (
+    <>
+      <p ref={ref} className={`whitespace-pre-line text-[16px] leading-6 text-white/90 ${open ? '' : 'line-clamp-5'}`}>{text}</p>
+      {long && !open && (
+        <button type="button" onClick={() => setOpen(true)} className="mt-2 text-[15px] font-medium text-white">Read more</button>
+      )}
+    </>
+  );
+};
+
+const mapsUrl = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+/** OpenStreetMap's free embed (Google's needs a paid key), around the pin. */
+const osmEmbed = (lat: number, lng: number) => {
+  const dLat = 0.0035;
+  const dLng = 0.006;
+  const bbox = [lng - dLng, lat - dLat, lng + dLng, lat + dLat].map((n) => n.toFixed(5)).join(',');
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+};
+
+/** Map with the area and a Directions button under it (tap anywhere for Google Maps). */
+export const MapCard: React.FC<{ lat: number; lng: number; area: string; className?: string }> = ({ lat, lng, area, className = '' }) => {
+  const href = mapsUrl(lat, lng);
+  return (
+    <div className={`overflow-hidden rounded-[18px] bg-white/[0.06] ${className}`}>
+      <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open directions" className="relative block h-[150px] overflow-hidden">
+        <iframe
+          title={`Map of ${area}`}
+          src={osmEmbed(lat, lng)}
+          className="pointer-events-none absolute inset-x-0 -top-[60px] h-[270px] w-full border-0 [filter:invert(92%)_hue-rotate(180deg)_brightness(0.95)_contrast(0.9)]"
+          loading="lazy"
+          tabIndex={-1}
+          aria-hidden="true"
+        />
+        <span className="absolute bottom-1 right-2 text-[10px] text-white/50">© OpenStreetMap</span>
+      </a>
+      <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <span className="min-w-0 flex-1 truncate text-[16px] font-medium text-white">{area}</span>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="rounded-[18px] bg-white/[0.12] px-4 py-[9px] text-[15px] font-semibold text-white">
+          Directions
+        </a>
+      </div>
+    </div>
+  );
+};
+
+/** The app's amenity icons (Components/AmenityIcon), matched on the name. */
+const amenityIcon = (name: string) => {
+  const k = name.toLowerCase().replace(/[^a-z]/g, '');
+  if (k.includes('wifi')) return Wifi;
+  if (k.includes('locker')) return Lock;
+  if (k.includes('shower')) return ShowerHead;
+  if (k.includes('towel')) return Bath;
+  if (k.includes('park')) return Car;
+  if (k.includes('water')) return Droplets;
+  if (k.includes('mat')) return Sparkles;
+  if (k.includes('snack') || k.includes('coffee') || k.includes('cafe')) return Coffee;
+  if (k.includes('changing') || k.includes('dress')) return Shirt;
+  if (k.includes('equipment') || k.includes('weight')) return Dumbbell;
+  if (k.includes('air') || k.includes('ac')) return Snowflake;
+  if (k.includes('access')) return Accessibility;
+  if (k.includes('kid') || k.includes('child')) return Baby;
+  return Check;
+};
+
+// The app's order: Wifi, Lockers, Yoga Mats, Towels, Water Station, Snacks, then A-Z.
+const AMENITY_ORDER = ['wifi', 'lockers', 'yogamats', 'towels', 'waterstation', 'snacks'];
+const amenityKey = (n: string) => n.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
+
+export const sortAmenities = (names: string[]) =>
+  [...new Set(names.filter(Boolean))].sort((a, b) => {
+    const ia = AMENITY_ORDER.indexOf(amenityKey(a));
+    const ib = AMENITY_ORDER.indexOf(amenityKey(b));
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
+  });
+
+/** "At the studio": two columns, icon and name. */
+export const AmenityGrid: React.FC<{ names: string[] }> = ({ names }) => (
+  <ul className="grid grid-cols-2 gap-y-3.5">
+    {names.map((n) => {
+      const Icon = amenityIcon(n);
+      return (
+        <li key={n} className="flex min-w-0 items-center gap-2.5 pr-2.5">
+          <Icon className="h-5 w-5 shrink-0 text-white/85" strokeWidth={1.75} />
+          <span className="truncate text-[16px] text-white/90">{n}</span>
+        </li>
+      );
+    })}
+  </ul>
+);
+
+/** Row with a round photo (or first letter), a name, a grey line and a chevron. */
+export const ListRow: React.FC<{ href: string; image?: string | null; title: string; sub?: string }> = ({ href, image, title, sub }) => (
+  <a href={href} className="flex items-center gap-3.5 border-y border-white/[0.14] py-3.5">
+    {image ? (
+      <img src={image} alt="" className="h-[46px] w-[46px] shrink-0 rounded-full bg-[#2a2a2a] object-cover" />
+    ) : (
+      <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-white/[0.14] text-[18px] font-semibold text-white">
+        {(title || 'S').charAt(0).toUpperCase()}
+      </span>
+    )}
+    <span className="min-w-0 flex-1">
+      <span className="block truncate text-[17px] font-medium text-white">{title}</span>
+      {sub && <span className="mt-0.5 block truncate text-[14px] text-white/60">{sub}</span>}
+    </span>
+    <ChevronRight className="h-4 w-4 shrink-0 text-white/60" />
+  </a>
+);
+
+/** Cards that scroll sideways from edge to edge (Similar studios / classes). */
+export const SideScroll: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
+);
+
+/** The app's compact studio card: photo, name, "Area · ● Open". */
+export const StudioCard: React.FC<{ studio: Studio }> = ({ studio }) => {
+  const status = openLabel(studio);
+  const img = studioImage(studio);
+  return (
+    <a href={`/gym/${encodeURIComponent(studio.uuid)}`} className="w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-app-card">
+      {img ? (
+        <img src={img} alt="" className="h-[120px] w-full object-cover" loading="lazy" />
+      ) : (
+        <span className="flex h-[120px] w-full items-center justify-center bg-[#2a2a2a]"><Logo variant="icon" className="h-auto w-10 opacity-40" /></span>
+      )}
+      <span className="block px-3.5 pb-3.5 pt-3">
+        <span className="mb-1 block truncate text-[16px] font-semibold text-white">{studio.name}</span>
+        <span className="flex items-center text-[13px] text-white/65">
+          <span className="truncate">{studio.area || ''}</span>
+          {status && (
+            <>
+              {studio.area ? <span className="px-1">·</span> : null}
+              <span className={`mr-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${status === 'Open' ? 'bg-[#4CD964]' : 'bg-[#FF8F90]'}`} />
+              {status}
+            </>
+          )}
+        </span>
+      </span>
+    </a>
+  );
+};
+
+/** "Something wrong on this page? Tell us" at the end, like the app. */
+export const ReportLine: React.FC = () => (
+  <p className="mt-[30px] text-center text-[14px] text-white/50">
+    Something wrong on this page? <a href="/support/" className="text-white underline">Tell us</a>
+  </p>
+);
+
+/** The app's bottom bar: surface colour, both top corners round (34). */
+export const FixedBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div className="fixed inset-x-0 bottom-0 z-[80] rounded-t-[34px] bg-app-card pb-[env(safe-area-inset-bottom)] font-outfit">
+    <div className="mx-auto max-w-2xl px-5 py-3.5">{children}</div>
+  </div>
+);
+
+/** Full-width white button in the bar ("View schedule"). */
+export const BarButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+  <button type="button" onClick={onClick} className={`${rectButton('bar')} w-full active:opacity-90`}>{children}</button>
+);
