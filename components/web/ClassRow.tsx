@@ -1,5 +1,5 @@
 import React from 'react';
-import { ClassItem, classTitle, classImage, formatTime, whenChip, creditsLabel } from '../../config/api';
+import { ClassItem, classTitle, classImage, formatTime, whenChip, creditsLabel, levelLabel } from '../../config/api';
 import { Photo, dots } from './WebShell';
 import { TimeChip } from './Chips';
 import { BookButton } from './BookButton';
@@ -8,12 +8,15 @@ import { BookButton } from './BookButton';
  * One class, laid out like the app's SearchClassCard: 84px photo, title, grey meta lines,
  * the time chip with spots left, then credits and a small white Book.
  */
-const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | null }> = ({ c, showDay, studio }) => {
+const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | null; onBook?: () => void; className?: string }> = ({
+  c, showDay, studio, onBook, className = '',
+}) => {
+  const level = levelLabel(c.level);
   const seats = Number(c.seatsLeft ?? 0);
   const studioLine = dots(studio === null ? null : (studio ?? c.host?.name), c.host?.area);
   const spots = c.isFull ? 'Full' : seats > 0 && seats <= 5 ? `${seats} spot${seats === 1 ? '' : 's'} left` : '';
   return (
-    <a href={`/class/${encodeURIComponent(c.uuid)}`} className="block rounded-[18px] bg-[#272628] p-3">
+    <a href={`/class/${encodeURIComponent(c.uuid)}`} className={`block rounded-[18px] bg-[#272628] p-3 ${className}`}>
       <div className="flex gap-3">
         <Photo src={classImage(c)} alt="" className="w-[84px] h-[84px] rounded-[14px] shrink-0" />
         <div className="flex-1 min-w-0">
@@ -22,6 +25,8 @@ const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | nu
             {c.isEvent && <span className="text-app-lime font-medium">Event</span>}
             {c.isEvent && c.durationMinutes ? ' · ' : ''}
             {c.durationMinutes ? `${c.durationMinutes} min` : ''}
+            {level && (c.isEvent || c.durationMinutes) ? ' · ' : ''}
+            {level && <span className="text-app-lime font-medium">{level}</span>}
           </div>
           {studioLine && <div className="text-[12px] text-[#A3A3A0] truncate mt-px">{studioLine}</div>}
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -31,7 +36,19 @@ const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | nu
           <div className="mt-2.5 flex items-center">
             <span className="text-[13px] font-semibold text-[#F5F5F3]">{creditsLabel(c.credits)}</span>
             <span className="ml-auto">
-              <BookButton asSpan size="card" state={c.isFull ? 'full' : 'open'} />
+              {onBook ? (
+                // The card opens the class; Book opens "Book in the app" instead.
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); onBook(); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onBook(); } }}
+                >
+                  <BookButton asSpan size="card" state={c.isFull ? 'full' : 'open'} />
+                </span>
+              ) : (
+                <BookButton asSpan size="card" state={c.isFull ? 'full' : 'open'} />
+              )}
             </span>
           </div>
         </div>

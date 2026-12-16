@@ -17,6 +17,10 @@ export interface Studio {
   cancellationGracePeriodHours?: number | null;
   latitude?: number | null;
   longitude?: number | null;
+  /** Amenity ids (older studios may hold names). */
+  amenities?: string[];
+  isOpen?: boolean | null;
+  openStatus?: 'open' | 'closed' | 'unknown';
 }
 
 export interface ClassItem {
@@ -36,6 +40,8 @@ export interface ClassItem {
   location?: string | null;
   imageUrl?: string | null;
   images?: string[];
+  level?: string | null;
+  womenOnly?: boolean;
   host?: { uuid: string; name: string; imageUrl?: string | null; area?: string | null; hostOnly?: boolean } | null;
 }
 
@@ -99,6 +105,15 @@ export const classIdFromCode = async (code: string): Promise<string> => {
 export const listStudioClasses = (gymId: string) =>
   post<ClassItem[]>('/classes/list', { gymId, pageSize: 60 });
 
+export interface Amenity { uuid?: string; id?: string; name: string }
+export const getAmenities = () => post<Amenity[]>('/amenities/list', {});
+
+export const getSimilarStudios = async (gymId: string) =>
+  (await post<{ items: Studio[] }>('/gym/similar', { gymId, page: 1, pageSize: 10 }))?.items || [];
+
+export const getSimilarClasses = async (classId: string) =>
+  (await post<{ items: ClassItem[] }>('/class/similar', { classId, page: 1, pageSize: 10 }))?.items || [];
+
 export interface HomeData {
   upcomingEvents: ClassItem[];
   gymsNearYou: Studio[];
@@ -114,6 +129,33 @@ const TZ = 'Asia/Beirut';
 export const classTitle = (c: ClassItem) => String(c.name || c.title || 'Class').trim();
 export const classImage = (c: ClassItem) => c.images?.[0] || c.imageUrl || null;
 export const studioImage = (s: Studio) => s.imageUrl || s.images?.[0] || null;
+
+/** Every photo, for the header carousel (the app swipes through them). */
+export const photoList = (...lists: (string | null | undefined | (string | null | undefined)[])[]) => {
+  const out: string[] = [];
+  for (const l of lists) for (const u of Array.isArray(l) ? l : [l]) if (u && !out.includes(u)) out.push(u);
+  return out;
+};
+
+/** The app's level names: easy/medium/hard → Beginner/Intermediate/Advanced. */
+export const levelLabel = (level?: string | null) => {
+  const l = String(level || '').trim().toLowerCase();
+  if (l === 'easy' || l === 'beginner') return 'Beginner';
+  if (l === 'medium' || l === 'intermediate') return 'Intermediate';
+  if (l === 'hard' || l === 'advanced') return 'Advanced';
+  return '';
+};
+
+/** "Open" / "Closed" from the studio's opening hours, like the app; '' when unknown. */
+export const openLabel = (s: Studio) => (s.openStatus === 'open' ? 'Open' : s.openStatus === 'closed' ? 'Closed' : '');
+
+/** "Wednesday, Dec 16", the app's schedule date heading. */
+export const longDay = (iso: string) => {
+  const d = new Date(iso);
+  const wd = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long' }).format(d);
+  const md = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' }).format(d);
+  return `${wd}, ${md}`;
+};
 
 export const formatDay = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
