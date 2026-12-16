@@ -12,6 +12,8 @@ export interface Studio {
   imageUrl?: string | null;
   images?: string[];
   hostOnly?: boolean;
+  /** Short name for tamareen.app/<slug>, set by an admin. */
+  slug?: string | null;
   cancellationGracePeriodHours?: number | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -71,6 +73,17 @@ export const getStudio = async (gymId: string): Promise<Studio> => {
   const list = await post<Studio[]>('/gyms/list', { gymId, pageSize: 1 });
   if (!list?.[0]) throw new NotFoundError('studio not found');
   return list[0];
+};
+
+/**
+ * A studio by its short name (tamareen.app/<short name>). Only trusts an exact
+ * match: a backend that doesn't know short names would list every studio.
+ */
+export const getStudioBySlug = async (slug: string): Promise<Studio> => {
+  const list = await post<Studio[]>('/gyms/list', { slug, includeHostOnly: true, pageSize: 2 });
+  const hits = (list || []).filter((g) => g.slug === slug);
+  if (hits.length !== 1) throw new NotFoundError('studio not found');
+  return hits[0];
 };
 
 export const listStudioClasses = (gymId: string) =>

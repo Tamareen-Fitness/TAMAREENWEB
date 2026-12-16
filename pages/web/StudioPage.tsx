@@ -1,21 +1,27 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import {
-  getStudio, listStudioClasses, studioImage, dayKey, dayChipLabel, isUpcoming, placeLine, Studio, ClassItem,
+  getStudio, getStudioBySlug, listStudioClasses, studioImage, dayKey, dayChipLabel, isUpcoming, placeLine, Studio, ClassItem,
 } from '../../config/api';
 import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
 import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
 import { DayChip, ChipRow } from '../../components/web/Chips';
 
-const StudioPage: React.FC<{ id: string }> = ({ id }) => {
+// Opened as /gym/<id> (what the app shares) or /<short name> (a studio's Instagram bio).
+const StudioPage: React.FC<{ id?: string; slug?: string }> = ({ id, slug }) => {
   const res = useLoad(async () => {
+    if (slug) {
+      const studio = await getStudioBySlug(slug);
+      const classes = await listStudioClasses(studio.uuid).catch(() => [] as ClassItem[]);
+      return { studio, classes };
+    }
     const [studio, classes] = await Promise.all([
-      getStudio(id),
-      listStudioClasses(id).catch(() => [] as ClassItem[]),
+      getStudio(id || ''),
+      listStudioClasses(id || '').catch(() => [] as ClassItem[]),
     ]);
     return { studio, classes };
-  }, [id]);
+  }, [id, slug]);
 
   const name = res.state === 'ready' ? res.data.studio.name : null;
   useEffect(() => {
@@ -29,7 +35,8 @@ const StudioPage: React.FC<{ id: string }> = ({ id }) => {
   if (res.state === 'error') {
     return <WebShell><MessageBlock title="Couldn't load this studio" text="Please check your connection and try again." /></WebShell>;
   }
-  return <StudioView studio={res.data.studio} classes={res.data.classes} path={`gym/${encodeURIComponent(id)}`} />;
+  // The app only knows /gym/<id>, so "Open it" always uses the long id.
+  return <StudioView studio={res.data.studio} classes={res.data.classes} path={`gym/${encodeURIComponent(res.data.studio.uuid)}`} />;
 };
 
 const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; path: string }> = ({ studio, classes, path }) => {

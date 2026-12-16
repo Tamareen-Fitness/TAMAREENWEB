@@ -15,26 +15,28 @@ import SupportPage from './pages/public/SupportPage';
 import ClassPage from './pages/web/ClassPage';
 import StudioPage from './pages/web/StudioPage';
 import ExplorePage from './pages/web/ExplorePage';
+import { sharedRoute } from './share/routes.mjs';
 
 
 export type Page = 'user' | 'studio' | 'privacy' | 'support';
 
 /** Pages built from live data in the browser (not pre-rendered). Same URLs the app shares. */
-export type WebRoute = { kind: 'class' | 'gym'; id: string } | { kind: 'explore' };
+// /class/<id>, /gym/<id> and /<studio short name> (see share/routes.mjs), plus /explore.
+export type WebRoute =
+  | { kind: 'class' | 'gym'; id: string }
+  | { kind: 'short'; slug: string }
+  | { kind: 'explore' };
 
 export const webRouteFromPath = (path: string): WebRoute | null => {
   const p = path.replace(/\/+$/, '') || '/';
   if (p === '/explore') return { kind: 'explore' };
-  const m = p.match(/^\/(class|gym)\/([^/]+)$/);
-  if (!m) return null;
-  let id = m[2];
-  try { id = decodeURIComponent(id); } catch { /* keep raw */ }
-  return { kind: m[1] as 'class' | 'gym', id };
+  return sharedRoute(p);
 };
 
 export const WebApp: React.FC<{ route: WebRoute }> = ({ route }) => {
   if (route.kind === 'class') return <ClassPage id={route.id} />;
   if (route.kind === 'gym') return <StudioPage id={route.id} />;
+  if (route.kind === 'short') return <StudioPage slug={route.slug} />;
   return <ExplorePage />;
 };
 

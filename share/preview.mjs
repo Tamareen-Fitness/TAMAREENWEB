@@ -8,17 +8,12 @@ const DEFAULT_IMAGE = `${SITE_URL}/brand/og-image.png`;
 const APP_STORE_ID = '6760870297';
 const TZ = 'Asia/Beirut';
 
+import { sharedRoute, routePath } from './routes.mjs';
+
+export { sharedRoute };
+
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
-
-/** /class/<id> or /gym/<id> → { kind, id }; anything else → null. */
-export function sharedRoute(pathname) {
-  const m = String(pathname || '').replace(/\/+$/, '').match(/^\/(class|gym)\/([^/]+)$/);
-  if (!m) return null;
-  let id = m[2];
-  try { id = decodeURIComponent(id); } catch { /* keep raw */ }
-  return { kind: m[1], id };
-}
 
 async function post(apiBase, path, body) {
   const res = await fetch(`${apiBase}${path}`, {
@@ -45,6 +40,16 @@ const placeLine = (area, location) => {
 };
 const credits = (n) => (Number(n || 0) <= 0 ? 'Free' : `${Number(n)} credit${Number(n) === 1 ? '' : 's'}`);
 
+/**
+ * The studio with this short name. Only trusts an exact match: a backend that
+ * doesn't know short names yet would ignore the filter and list every studio.
+ */
+export async function findStudioByShortName(apiBase, slug) {
+  const list = await post(apiBase, '/gyms/list', { slug, includeHostOnly: true, pageSize: 2 });
+  const hits = (Array.isArray(list) ? list : []).filter((g) => g?.slug === slug);
+  return hits.length === 1 ? hits[0] : null;
+}
+
 /** Looks up the class or studio and returns what the preview should show (null if not found). */
 export async function loadPreview(route, apiBase) {
   if (!route || !apiBase) return null;
@@ -64,19 +69,24 @@ export async function loadPreview(route, apiBase) {
       image: c.images?.[0] || c.imageUrl || studio?.imageUrl || studio?.images?.[0] || null,
     };
   }
-  const studio = (await post(apiBase, '/gyms/list', { gymId: route.id, pageSize: 1 }))?.[0];
+  const studio = route.kind === 'short'
+    ? await findStudioByShortName(apiBase, route.slug)
+    : (await post(apiBase, '/gyms/list', { gymId: route.id, pageSize: 1 }))?.[0];
   if (!studio) return null;
   const place = placeLine(studio.area, studio.location);
   return {
     title: studio.name,
     description: clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
     image: studio.imageUrl || studio.images?.[0] || null,
+    studioId: studio.uuid || null,
+    // The app only knows /gym/<id>, so "Open in app" always uses the long id.
+    appPath: studio.uuid ? `/gym/${encodeURIComponent(studio.uuid)}` : null,
   };
 }
 
 /** Head tags for a shared link. `preview` null → a generic Tamareen preview that isn't indexed. */
 export function renderSharedHead(route, preview) {
-  const url = `${SITE_URL}/${route.kind}/${encodeURIComponent(route.id)}`;
+  const url = `${SITE_URL}${routePath(route)}`;
   const title = preview ? `${preview.title} | Tamareen` : 'Tamareen – Book fitness classes in Beirut';
   const ogTitle = preview ? preview.title : 'Tamareen';
   const description = preview?.description || 'Book pilates, reformer, yoga, boxing and dance classes in Beirut with one credit wallet.';
@@ -106,7 +116,7 @@ export function renderSharedHead(route, preview) {
  * Also points Safari's "Open in app" banner at this exact class / studio.
  */
 export function fillShell(shell, route, preview) {
-  const appArg = `${SITE_URL}/${route.kind}/${encodeURIComponent(route.id)}`;
+  const appArg = `${SITE_URL}${preview?.appPath || routePath(route)}`;
   return shell
     .replace('<!--seo-head-->', renderSharedHead(route, preview))
     .replace(

@@ -1,4 +1,4 @@
-// Serves shared class / studio links (/class/<id>, /gym/<id>) with that class's or
+// Serves shared class / studio links (/class/<id>, /gym/<id>, /<studio short name>) with that class's or
 // studio's own title, photo and description, so WhatsApp, iMessage, Instagram and
 // Google show a real preview. The page then loads the normal web app.
 //
@@ -21,6 +21,17 @@ async function getShell() {
   if (!res.ok) throw new Error(`shell ${res.status}`);
   shellCache = { html: await res.text(), at: Date.now() };
   return shellCache.html;
+}
+
+// The homepage, for one-word addresses that aren't a studio's short link
+// (so they look exactly as they did before short links).
+let homeCache = { html: '', at: 0 };
+async function getHome() {
+  if (homeCache.html && Date.now() - homeCache.at < 60_000) return homeCache.html;
+  const res = await fetch(`${SITE_URL}/index.html`, { signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`home ${res.status}`);
+  homeCache = { html: await res.text(), at: Date.now() };
+  return homeCache.html;
 }
 
 const OG_PATH = /^\/og\/(class|gym)\/([^/]+?)\.jpg$/;
@@ -74,6 +85,16 @@ export const sharedLink = onRequest(
       return;
     }
 
+    if (!sharedRoute(req.path)) {
+      try {
+        res.set('Content-Type', 'text/html; charset=utf-8');
+        res.set('Cache-Control', 'public, max-age=0, s-maxage=300');
+        res.status(200).send(await getHome());
+      } catch {
+        res.redirect(302, '/');
+      }
+      return;
+    }
     let html;
     let found = false;
     let shell;
@@ -82,7 +103,12 @@ export const sharedLink = onRequest(
       const route = sharedRoute(req.path);
       if (route) {
         const preview = await loadPreview(route, API_BASE).catch(() => null);
-        if (preview?.image) preview.image = `${SITE_URL}/og/${route.kind}/${encodeURIComponent(route.id)}.jpg?v=2`;
+        if (preview?.image) {
+          // A short link (/<short name>) shows its studio's photo card.
+          const ogKind = route.kind === 'short' ? 'gym' : route.kind;
+          const ogId = route.kind === 'short' ? preview.studioId : route.id;
+          preview.image = ogId ? `${SITE_URL}/og/${ogKind}/${encodeURIComponent(ogId)}.jpg?v=2` : null;
+        }
         html = fillShell(shell, route, preview);
         found = !!preview;
       }

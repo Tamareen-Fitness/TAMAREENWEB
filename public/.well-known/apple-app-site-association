@@ -1,0 +1,11 @@
+{
+  "applinks": {
+    "apps": [],
+    "details": [
+      {
+        "appID": "JW8739H5VG.app.tamareen.tamareen",
+        "paths": ["/class/*", "/gym/*"]
+      }
+    ]
+  }
+}
