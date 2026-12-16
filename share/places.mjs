@@ -1,7 +1,8 @@
 // "Type + place" pages: tamareen.app/classes/<type>-<place>, e.g. /classes/yoga-beirut,
 // and the overview /classes. Built from live data: class types come from the app's
 // interests (the same list studios tick when they make a class), so a new type gets
-// its page by itself. A page is only indexed while it has upcoming classes.
+// its page by itself. A page is only indexed (and in the sitemap) while at least
+// MIN_STUDIOS studios have upcoming classes of that type: one-studio pages are too thin.
 // Plain JS with no dependencies: used by the hosting function, the sitemap and the web app.
 
 const SITE_URL = 'https://tamareen.app';
@@ -9,6 +10,9 @@ const SITE_URL = 'https://tamareen.app';
 // Places with their own pages. Only Beirut for now: studios' areas aren't filled in
 // yet, and a page per neighbourhood with one studio would be too thin for Google.
 export const PLACES = [{ slug: 'beirut', name: 'Beirut' }];
+
+export const MIN_STUDIOS = 2;
+const indexable = (t) => t.classes.length > 0 && t.studios.length >= MIN_STUDIOS;
 
 /** "Aerial / pole" → "aerial-pole". */
 export const typeSlug = (name) => String(name || '')
@@ -184,7 +188,7 @@ export async function loadTypePlace(route, apiBase, sharePaths) {
     title,
     description: description.length > 158 ? `${description.slice(0, 157).trimEnd()}…` : description,
     canonicalPath: path,
-    indexable: type.classes.length > 0,
+    indexable: indexable(type),
     bodyHtml: [
       '<main class="px-6 py-10 text-white">',
       `<p><a href="/classes">Fitness classes in ${esc(place.name)}</a></p>`,
@@ -242,9 +246,9 @@ export async function loadTypePlace(route, apiBase, sharePaths) {
   };
 }
 
-/** Addresses for the sitemap: the overview plus every type page that has upcoming classes. */
+/** Addresses for the sitemap: the overview plus every type page run by enough studios. */
 export async function typePlaceSitemapPaths(apiBase) {
-  const live = groupByType(await loadCatalog(apiBase)).filter((t) => t.classes.length > 0);
+  const live = groupByType(await loadCatalog(apiBase)).filter(indexable);
   if (!live.length) return [];
   return ['/classes', ...PLACES.flatMap((pl) => live.map((t) => typePlacePath(t, pl)))];
 }
