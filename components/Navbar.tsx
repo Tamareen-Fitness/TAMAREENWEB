@@ -53,7 +53,7 @@ const Navbar: React.FC = () => {
             : 'bg-transparent py-6 md:py-8'
         }`}
       >
-        <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
+        <div className="max-w-[1440px] mx-auto px-4 min-[380px]:px-6 lg:px-12">
           <div className="flex justify-between items-center">
             {/* MASSIVE UPPER LEFT LOGO - FIXED SIZE */}
             <a
@@ -61,7 +61,7 @@ const Navbar: React.FC = () => {
               aria-label="Tamareen home"
               className="flex-shrink-0 flex items-center cursor-pointer group transition-transform active:scale-95 z-[110]"
             >
-              <Logo className={`w-auto transition-all duration-500 ${isScrolled ? 'h-5 md:h-6' : 'h-6 sm:h-7 md:h-8'}`} />
+              <Logo className={`w-auto transition-all duration-500 ${isScrolled ? 'h-[18px] min-[380px]:h-5 md:h-6' : 'h-5 min-[380px]:h-6 sm:h-7 md:h-8'}`} />
             </a>
 
             {/* DESKTOP NAVIGATION */}
@@ -107,7 +107,7 @@ const Navbar: React.FC = () => {
             <div className="xl:hidden z-[110] flex items-center gap-3">
                <a
                   href="/explore/"
-                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-white/25 bg-white/[0.06] px-4 text-[15px] font-semibold text-white active:scale-95 transition-all"
+                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-white/25 bg-white/[0.06] px-3 min-[380px]:px-4 text-[15px] font-semibold text-white active:scale-95 transition-all"
                >
                   Explore
                </a>
