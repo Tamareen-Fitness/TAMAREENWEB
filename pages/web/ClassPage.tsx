@@ -33,7 +33,40 @@ const ClassPage: React.FC<{ id?: string; code?: string }> = ({ id: givenId, code
     return { details, studio, amenities, similar, id };
   }, [givenId, code]);
 
-  const title = res.state === 'ready' ? classTitle(res.data.details.class) : null;
+  // Another date of the same class: switch in place (no new page, no "Loading"), using
+  // what this page already knows, then fill in that date's own spots in the background.
+  const [picked, setPicked] = useState<{ id: string; details: ClassDetails } | null>(null);
+  const pickDate = (s: ClassItem, push = true) => {
+    if (res.state !== 'ready') return;
+    const base = picked?.details || res.data.details;
+    const quick: ClassDetails = {
+      ...base,
+      class: { ...base.class, uuid: s.uuid, startTime: s.startTime, endTime: s.endTime, credits: s.credits ?? base.class.credits },
+      seatsLeft: Number(s.seatsLeft ?? base.seatsLeft ?? 0),
+      isFull: !!s.isFull,
+    };
+    setPicked({ id: s.uuid, details: quick });
+    if (push) window.history.pushState({ classId: s.uuid }, '', `/class/${encodeURIComponent(s.uuid)}`);
+    getClassDetails(s.uuid)
+      .then((d) => setPicked((cur) => (cur?.id === s.uuid ? { id: s.uuid, details: { ...d, schedules: d.schedules?.length ? d.schedules : base.schedules } } : cur)))
+      .catch(() => { /* keep the quick version */ });
+  };
+  useEffect(() => {
+    // Back and forward between dates stay in the page too.
+    const onPop = () => {
+      if (res.state !== 'ready') return;
+      const m = window.location.pathname.match(/^\/class\/([^/]+)/);
+      const want = m ? decodeURIComponent(m[1]) : '';
+      if (!want || want === res.data.id) { setPicked(null); return; }
+      const all = [res.data.details.class, ...(res.data.details.schedules || [])];
+      const s = all.find((x) => x.uuid === want);
+      if (s) pickDate(s, false); else window.location.reload();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  });
+
+  const title = res.state === 'ready' ? classTitle((picked?.details || res.data.details).class) : null;
   useEffect(() => {
     if (title) document.title = `${title} | Tamareen`;
   }, [title]);
@@ -45,9 +78,10 @@ const ClassPage: React.FC<{ id?: string; code?: string }> = ({ id: givenId, code
   if (res.state === 'error') {
     return <WebShell><MessageBlock title="Couldn't load this class" text="Please check your connection and try again." /></WebShell>;
   }
-  const { id, ...data } = res.data;
+  const { id: firstId, ...data } = res.data;
+  const shownId = picked?.id || firstId;
   // The app only knows /class/<id>, so "Open it" uses the long id.
-  return <ClassView {...data} path={`class/${encodeURIComponent(id)}`} />;
+  return <ClassView {...data} details={picked?.details || data.details} path={`class/${encodeURIComponent(shownId)}`} onPickDate={pickDate} />;
 };
 
 /** The app's cancellation wording (Screens/ClassDetails). */
@@ -58,7 +92,8 @@ const cancelText = (hours: number) =>
 
 const ClassView: React.FC<{
   details: ClassDetails; studio: Studio | null; amenities: Amenity[]; similar: ClassItem[]; path: string;
-}> = ({ details, studio, amenities, similar, path }) => {
+  onPickDate?: (s: ClassItem) => void;
+}> = ({ details, studio, amenities, similar, path, onPickDate }) => {
   const c = details.class;
   const name = classTitle(c);
   const isEvent = !!c.isEvent;
@@ -147,6 +182,7 @@ const ClassView: React.FC<{
                 <TimeChip
                   key={s.uuid}
                   href={`/class/${encodeURIComponent(s.uuid)}`}
+                  onClick={onPickDate && s.uuid !== c.uuid ? () => onPickDate(s) : undefined}
                   state={s.uuid === c.uuid ? 'chosen' : s.isFull ? 'muted' : 'normal'}
                   label={whenChip(s.startTime)}
                 />

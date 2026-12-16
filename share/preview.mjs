@@ -16,7 +16,12 @@ export { sharedRoute };
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const clip = (s, n) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t; };
 
+// Answers kept 60 seconds, so a busy page asks the server about once a minute.
+const kept = new Map();
 async function post(apiBase, path, body) {
+  const key = `${apiBase}${path} ${JSON.stringify(body)}`;
+  const hit = kept.get(key);
+  if (hit && Date.now() - hit.at < 60_000) return hit.data;
   const res = await fetch(`${apiBase}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -24,7 +29,12 @@ async function post(apiBase, path, body) {
     signal: AbortSignal.timeout(4000),
   });
   const json = await res.json().catch(() => null);
-  return json?.success?.data ?? null;
+  const data = json?.success?.data ?? null;
+  if (data !== null) {
+    if (kept.size > 500) kept.clear();
+    kept.set(key, { at: Date.now(), data });
+  }
+  return data;
 }
 
 const when = (iso) => {

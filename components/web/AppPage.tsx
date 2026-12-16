@@ -7,7 +7,7 @@ import {
   Dumbbell, Snowflake, Accessibility, Baby, Sparkles, Check,
 } from 'lucide-react';
 import Logo from '../Logo';
-import { Studio, studioImage, openLabel } from '../../config/api';
+import { Studio, studioImage, openLabel, sized, retryOriginal } from '../../config/api';
 import { rectButton } from './BookButton';
 
 /**
@@ -38,9 +38,9 @@ export const PhotoHeader: React.FC<{
       {collage.map((src, i) => (
         <img
           key={src}
-          src={src}
+          src={sized(src, i === 0 ? 1200 : 480) || src}
           alt={i === 0 ? alt : ''}
-          onError={() => setBroken((b) => [...b, src])}
+          onError={(e) => { if (!retryOriginal(e.currentTarget)) setBroken((b) => [...b, src]); }}
           className={`h-full w-full object-cover ${i === 0 ? 'col-span-2 row-span-2' : ''} ${
             collage.length === 3 && i > 0 ? 'col-span-2' : ''
           } ${collage.length === 4 && i === 3 ? 'col-span-2' : ''}`}
@@ -64,9 +64,9 @@ export const PhotoHeader: React.FC<{
           {shown.map((src, i) => (
             <img
               key={src}
-              src={src}
+              src={sized(src, 800) || src}
               alt={i === 0 ? alt : ''}
-              onError={() => setBroken((b) => [...b, src])}
+              onError={(e) => { if (!retryOriginal(e.currentTarget)) setBroken((b) => [...b, src]); }}
               className="h-full w-full shrink-0 snap-center object-cover"
               loading={i === 0 ? 'eager' : 'lazy'}
             />
@@ -282,7 +282,7 @@ export const AmenityGrid: React.FC<{ names: string[] }> = ({ names }) => (
 export const ListRow: React.FC<{ href: string; image?: string | null; title: string; sub?: string }> = ({ href, image, title, sub }) => (
   <a href={href} className="flex items-center gap-3.5 border-y border-white/[0.14] py-3.5">
     {image ? (
-      <img src={image} alt="" className="h-[46px] w-[46px] shrink-0 rounded-full bg-[#2a2a2a] object-cover" />
+      <img src={sized(image, 240) || image} alt="" loading="lazy" onError={(e) => { retryOriginal(e.currentTarget); }} className="h-[46px] w-[46px] shrink-0 rounded-full bg-[#2a2a2a] object-cover" />
     ) : (
       <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-white/[0.14] text-[18px] font-semibold text-white">
         {(title || 'S').charAt(0).toUpperCase()}
@@ -308,7 +308,7 @@ export const StudioCard: React.FC<{ studio: Studio }> = ({ studio }) => {
   return (
     <a href={`/gym/${encodeURIComponent(studio.uuid)}`} className="w-[210px] shrink-0 overflow-hidden rounded-[18px] bg-app-card">
       {img ? (
-        <img src={img} alt="" className="h-[120px] w-full object-cover" loading="lazy" />
+        <img src={sized(img, 480) || img} alt="" className="h-[120px] w-full object-cover" loading="lazy" onError={(e) => { retryOriginal(e.currentTarget); }} />
       ) : (
         <span className="flex h-[120px] w-full items-center justify-center bg-[#2a2a2a]"><Logo variant="icon" className="h-auto w-10 opacity-40" /></span>
       )}

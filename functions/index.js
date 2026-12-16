@@ -13,6 +13,8 @@ import { typePlaceRoute, loadTypePlace } from './places.mjs';
 import { weeklyRoute, loadWeekly, weeklyPath } from './weekly.mjs';
 import { classSharePath, studioSharePath } from './routes.mjs';
 import { toPublicExplore, freshen, exploreBodyHtml, exploreDataScript } from './explore.mjs';
+import { loadPageData, preloadScript } from './pagedata.mjs';
+import { parsePhotoRequest, smallPhoto, learnPhotoLinks } from './photos.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 const API_BASE = 'https://tamareen-backend-main-ba4d4212e3eb.herokuapp.com';
@@ -76,6 +78,7 @@ async function refreshExplore() {
   }
 }
 async function getExplore() {
+  if (exploreCache.list) learnPhotoLinks(exploreCache.list);
   if (exploreCache.list) {
     // Old copy: answer with it now, refresh behind the scenes, so a slow backend never slows the page.
     if (Date.now() - exploreCache.at >= EXPLORE_FRESH_MS) refreshExplore();
@@ -99,15 +102,17 @@ async function getExploreShell() {
 // never get near it; the CDN answers most requests before they arrive here anyway.
 const LIMIT_PER_MIN = 120;
 const hits = new Map();
-function overLimit(req) {
+function overLimit(req, limit = LIMIT_PER_MIN, map = hits) {
   const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim() || 'unknown';
   const now = Date.now();
-  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start > 60_000) hits.delete(k);
-  const h = hits.get(ip);
-  if (!h || now - h.start > 60_000) { hits.set(ip, { n: 1, start: now }); return false; }
+  if (map.size > 5000) for (const [k, v] of map) if (now - v.start > 60_000) map.delete(k);
+  const h = map.get(ip);
+  if (!h || now - h.start > 60_000) { map.set(ip, { n: 1, start: now }); return false; }
   h.n += 1;
-  return h.n > LIMIT_PER_MIN;
+  return h.n > limit;
 }
+
+const photoHits = new Map();
 
 const OG_PATH = /^\/og\/(class|gym)\/([^/]+?)\.jpg$/;
 
@@ -148,6 +153,26 @@ async function sendPhoto(kind, id, res) {
 export const sharedLink = onRequest(
   { region: 'us-central1', memory: '256MiB', timeoutSeconds: 15, maxInstances: 10 },
   async (req, res) => {
+    // Small photos (/img/<width>/<photo path>?h=...). The CDN answers repeat requests,
+    // so only a page's first visitor after a new photo ever reaches this.
+    if (req.path.startsWith('/img/')) {
+      const ask = parsePhotoRequest(req.path, req.query);
+      if (!ask) { res.set('Cache-Control', 'public, max-age=3600'); res.status(404).send('Not found'); return; }
+      if (overLimit(req, 600, photoHits)) { res.set('Retry-After', '60'); res.set('Cache-Control', 'no-store'); res.status(429).send('Too many requests'); return; }
+      try {
+        const photo = await smallPhoto(ask, API_BASE);
+        if (!photo) { res.set('Cache-Control', 'public, max-age=300, s-maxage=300'); res.status(404).send('Not found'); return; }
+        res.set('Content-Type', photo.type);
+        // A photo path never changes picture, so everyone may keep it for a year.
+        res.set('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
+        res.status(200).send(photo.body);
+      } catch {
+        res.set('Cache-Control', 'no-store');
+        res.status(502).send('Photo unavailable');
+      }
+      return;
+    }
+
     const og = req.path.match(OG_PATH);
     if (og) {
       let id = og[2];
@@ -278,11 +303,18 @@ export const sharedLink = onRequest(
     let html;
     let found = false;
     let shell;
+    let preload = '';
     try {
       shell = await getShell();
       const route = sharedRoute(req.path);
       if (route) {
-        const preview = await loadPreview(route, API_BASE, { full: true }).catch(() => null);
+        // The page's own answers come along in the page (see pagedata.mjs), asked at the same time as the preview.
+        const [preview, pageData] = await Promise.all([
+          loadPreview(route, API_BASE, { full: true }).catch(() => null),
+          loadPageData(route, API_BASE).catch(() => ({})),
+        ]);
+        preload = preloadScript(pageData);
+        learnPhotoLinks(pageData);
         if (preview?.image) {
           // Short links show the photo card of the studio or class they lead to.
           const ogKind = route.kind === 'short' ? 'gym' : route.kind === 'code' ? 'class' : route.kind;
@@ -291,6 +323,7 @@ export const sharedLink = onRequest(
           if (preview.image && preview.jsonLd) preview.jsonLd.image = preview.image;
         }
         html = fillShell(shell, route, preview);
+        if (preload) html = html.replace('</head>', `${preload}</head>`);
         found = !!preview;
       }
     } catch {
@@ -307,7 +340,8 @@ export const sharedLink = onRequest(
     }
     res.set('Content-Type', 'text/html; charset=utf-8');
     // Let the CDN keep a copy for a few minutes; browsers always ask again.
-    res.set('Cache-Control', found ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
+    // With the page's answers inside, spots left are at most a minute old.
+    res.set('Cache-Control', found && !preload ? 'public, max-age=0, s-maxage=300' : 'public, max-age=0, s-maxage=60');
     res.status(200).send(html);
   },
 );

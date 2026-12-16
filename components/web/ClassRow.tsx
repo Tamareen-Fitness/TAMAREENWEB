@@ -18,7 +18,7 @@ const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | nu
   return (
     <a href={`/class/${encodeURIComponent(c.uuid)}`} className={`block rounded-[18px] bg-[#272628] p-3 ${className}`}>
       <div className="flex gap-3">
-        <Photo src={classImage(c)} alt="" className="w-[84px] h-[84px] rounded-[14px] shrink-0" />
+        <Photo src={classImage(c)} alt="" size={240} className="w-[84px] h-[84px] rounded-[14px] shrink-0" />
         <div className="flex-1 min-w-0">
           <div className="text-[15px] font-semibold text-[#F5F5F3] leading-snug truncate mb-0.5">{classTitle(c)}</div>
           <div className="text-[12px] text-[#A3A3A0] truncate">

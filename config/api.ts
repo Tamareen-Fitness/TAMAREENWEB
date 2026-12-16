@@ -58,7 +58,71 @@ export interface ClassDetails {
 
 export class NotFoundError extends Error {}
 
+// ---------- answers that came inside the page ----------
+// Studio and class pages arrive with the answers they need (share/pagedata.mjs on the
+// website's server), so they show at once instead of asking the server in the US.
+declare global { interface Window { __PRELOAD__?: Record<string, unknown> } }
+const preloadKey = (path: string, body: object) => {
+  const b = body as Record<string, unknown>;
+  const sorted = Object.keys(b).sort().reduce<Record<string, unknown>>((o, k) => { o[k] = b[k]; return o; }, {});
+  return `${path} ${JSON.stringify(sorted)}`;
+};
+const fromPage = (path: string, body: object): { hit: boolean; data?: unknown } => {
+  const store = typeof window !== 'undefined' ? window.__PRELOAD__ : undefined;
+  const key = preloadKey(path, body);
+  if (!store || !(key in store)) return { hit: false };
+  const data = store[key];
+  delete store[key]; // used once: anything asked again later comes fresh from the server
+  return { hit: true, data };
+};
+
+// ---------- small photos ----------
+// Photo links from the server expire hourly and change every time, so browsers can't
+// keep them and always download the full-size original. Each one is swapped for a
+// fixed tamareen.app address that serves a small copy (share/photos.mjs) and is kept.
+const PHOTO_SOURCE = /^https:\/\/tamareen-media\.s3\.[a-z0-9-]+\.amazonaws\.com\/(uploads\/[^?#]+)/;
+const originals = new Map<string, string>();
+const smallUrl = (url: string, owner: string | null) => {
+  const m = owner ? url.match(PHOTO_SOURCE) : null;
+  if (!m) return url;
+  const small = `/img/800/${m[1]}?h=${owner}`;
+  originals.set(small, url);
+  return small;
+};
+const ownerOf = (o: Record<string, unknown>, parent: string | null) => {
+  if (typeof o.uuid !== 'string') return parent;
+  if ('startTime' in o || 'start_time' in o) return `c:${o.uuid}`;
+  if ('name' in o) return `g:${o.uuid}`;
+  return parent;
+};
+function smallPhotos<T>(value: T, owner: string | null = null): T {
+  if (typeof value === 'string') return smallUrl(value, owner) as unknown as T;
+  if (Array.isArray(value)) return value.map((v) => smallPhotos(v, owner)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const o = value as Record<string, unknown>;
+    const mine = ownerOf(o, owner);
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(o)) out[k] = smallPhotos(v, mine);
+    return out as T;
+  }
+  return value;
+}
+/** The same small photo at another width (240 for thumbnails, 480 cards, 800/1200 headers). */
+export const sized = (src: string | null | undefined, width: number) =>
+  src && src.startsWith('/img/800/') ? src.replace('/img/800/', `/img/${width}/`) : src || null;
+/** A small copy failed: show the original once instead. True when it swapped. */
+export const retryOriginal = (img: HTMLImageElement) => {
+  const path = img.getAttribute('src') || '';
+  const original = originals.get(path.replace(/^\/img\/\d+\//, '/img/800/'));
+  if (!original || img.dataset.original) return false;
+  img.dataset.original = '1';
+  img.src = original;
+  return true;
+};
+
 async function post<T>(path: string, body: object): Promise<T> {
+  const pre = fromPage(path, body);
+  if (pre.hit) return smallPhotos(pre.data as T);
   if (!API_BASE) throw new Error('VITE_API_BASE_URL is not set');
   const res = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
@@ -71,7 +135,7 @@ async function post<T>(path: string, body: object): Promise<T> {
     if (/not found|not approved|invalid/.test(msg)) throw new NotFoundError(msg);
     throw new Error(msg);
   }
-  return json.success.data as T;
+  return smallPhotos(json.success.data as T);
 }
 
 export const getClassDetails = (classId: string) =>
@@ -151,10 +215,10 @@ export interface ExploreList { events: ClassItem[]; classes: ClassItem[]; studio
 declare global { interface Window { __EXPLORE__?: ExploreList } }
 export const getExplore = async (): Promise<ExploreList> => {
   // The page arrives with the list already in it; ask again only if it doesn't.
-  if (typeof window !== 'undefined' && window.__EXPLORE__) return window.__EXPLORE__;
+  if (typeof window !== 'undefined' && window.__EXPLORE__) return smallPhotos(window.__EXPLORE__);
   const res = await fetch('/api/explore', { headers: { accept: 'application/json' } });
   if (!res.ok) throw new Error(`explore ${res.status}`);
-  return res.json();
+  return smallPhotos(await res.json());
 };
 
 // ---------- display helpers ----------

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, Share } from 'lucide-react';
 import Logo from '../Logo';
-import { NotFoundError } from '../../config/api';
+import { NotFoundError, sized, retryOriginal } from '../../config/api';
 import { rectButton } from './BookButton';
 
 const OUTFIT_HREF = 'https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap';
@@ -144,10 +144,19 @@ export const MessageBlock: React.FC<{ title: string; text: string }> = ({ title,
 );
 
 /** Photo with a plain fallback (logo on dark) when a class or studio has none. */
-export const Photo: React.FC<{ src: string | null; alt: string; className?: string }> = ({ src, alt, className = '' }) => {
+export const Photo: React.FC<{ src: string | null; alt: string; className?: string; size?: 240 | 480 | 800 }> = ({ src, alt, className = '', size = 480 }) => {
   const [broken, setBroken] = useState(false);
   if (src && !broken) {
-    return <img src={src} alt={alt} onError={() => setBroken(true)} className={`object-cover bg-app-card ${className}`} />;
+    return (
+      <img
+        src={sized(src, size) || src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onError={(e) => { if (!retryOriginal(e.currentTarget)) setBroken(true); }}
+        className={`object-cover bg-app-card ${className}`}
+      />
+    );
   }
   return (
     <div className={`bg-app-card flex items-center justify-center ${className}`} role="img" aria-label={alt}>

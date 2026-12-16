@@ -23,7 +23,17 @@ export const TimeChip: React.FC<{
     more: 'border-white/25 text-white font-medium',
   };
   const cls = `inline-flex shrink-0 items-center whitespace-nowrap rounded-lg border leading-tight ${box} ${look[state]}`;
-  if (href) return <a href={href} className={cls} aria-current={state === 'chosen' ? 'true' : undefined}>{label}</a>;
+  if (href) {
+    // A real link (open in a new tab, search engines), but a plain click is handled in the page.
+    const click = onClick
+      ? (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onClick();
+      }
+      : undefined;
+    return <a href={href} onClick={click} className={cls} aria-current={state === 'chosen' ? 'true' : undefined}>{label}</a>;
+  }
   if (onClick) return <button type="button" onClick={onClick} className={cls}>{label}</button>;
   return <span className={cls}>{label}</span>;
 };
