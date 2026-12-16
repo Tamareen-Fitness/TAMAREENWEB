@@ -8,6 +8,7 @@
 import { onRequest } from 'firebase-functions/v2/https';
 import sharp from 'sharp';
 import { fillShell, sharedRoute, loadPreview } from './preview.mjs';
+import { liveSitemap, sitemapIndex } from './sitemap.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 const API_BASE = 'https://tamareen-backend-main-ba4d4212e3eb.herokuapp.com';
@@ -85,6 +86,19 @@ export const sharedLink = onRequest(
       return;
     }
 
+    // Sitemaps: the fixed pages (built with the site) plus every studio and upcoming class.
+    if (req.path === '/sitemap.xml' || req.path === '/sitemap-live.xml') {
+      try {
+        const xml = req.path === '/sitemap.xml' ? sitemapIndex() : await liveSitemap(API_BASE);
+        res.set('Content-Type', 'application/xml; charset=utf-8');
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        res.status(200).send(xml);
+      } catch {
+        res.redirect(302, '/sitemap-pages.xml');
+      }
+      return;
+    }
+
     if (!sharedRoute(req.path)) {
       try {
         res.set('Content-Type', 'text/html; charset=utf-8');
@@ -102,12 +116,13 @@ export const sharedLink = onRequest(
       shell = await getShell();
       const route = sharedRoute(req.path);
       if (route) {
-        const preview = await loadPreview(route, API_BASE).catch(() => null);
+        const preview = await loadPreview(route, API_BASE, { full: true }).catch(() => null);
         if (preview?.image) {
           // Short links show the photo card of the studio or class they lead to.
           const ogKind = route.kind === 'short' ? 'gym' : route.kind === 'code' ? 'class' : route.kind;
           const ogId = route.kind === 'short' ? preview.studioId : route.kind === 'code' ? preview.classId : route.id;
           preview.image = ogId ? `${SITE_URL}/og/${ogKind}/${encodeURIComponent(ogId)}.jpg?v=2` : null;
+          if (preview.image && preview.jsonLd) preview.jsonLd.image = preview.image;
         }
         html = fillShell(shell, route, preview);
         found = !!preview;

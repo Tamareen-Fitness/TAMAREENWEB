@@ -8,7 +8,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/brand/og-image.png`;
 const APP_STORE_ID = '6760870297';
 const TZ = 'Asia/Beirut';
 
-import { sharedRoute, routePath, isShortName } from './routes.mjs';
+import { sharedRoute, routePath, isShortName, classSharePath, studioSharePath } from './routes.mjs';
 
 export { sharedRoute };
 
@@ -39,6 +39,33 @@ const placeLine = (area, location) => {
   return `${a}, ${l}`;
 };
 const credits = (n) => (Number(n || 0) <= 0 ? 'Free' : `${Number(n)} credit${Number(n) === 1 ? '' : 's'}`);
+const LEVELS = { easy: 'Beginner', medium: 'Intermediate', hard: 'Advanced' };
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const APP_STORE_URL = `https://apps.apple.com/lb/app/tamareen-fitness/id${APP_STORE_ID}`;
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=app.tamareen.tamareen';
+
+/** Opening hours as [{ day, open, close }], only well-formed days. */
+const hoursList = (h) => DAYS
+  .map((day) => ({ day, open: h?.[day]?.open, close: h?.[day]?.close }))
+  .filter((d) => HHMM.test(d.open || '') && HHMM.test(d.close || ''));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const studioUrl = (studio) => `${SITE_URL}${studioSharePath(studio)}`;
+const address = (studio, fallbackPlace) => {
+  const street = String(studio?.location || fallbackPlace || '').trim();
+  return {
+    '@type': 'PostalAddress',
+    ...(street ? { streetAddress: street } : {}),
+    addressLocality: String(studio?.area || '').trim() || 'Beirut',
+    addressCountry: 'LB',
+  };
+};
+const geo = (lat, lng) => (Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)) && (Number(lat) || Number(lng))
+  ? { '@type': 'GeoCoordinates', latitude: Number(lat), longitude: Number(lng) }
+  : null);
+/** JSON for a <script> tag: "<" can't end the tag early. */
+const jsonScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+const getApp = `<p><a href="${APP_STORE_URL}">Get Tamareen on the App Store</a> · <a href="${PLAY_URL}">Get it on Google Play</a></p>`;
 
 /**
  * The studio with this short name. Only trusts an exact match: a backend that
@@ -51,13 +78,13 @@ export async function findStudioByShortName(apiBase, slug) {
 }
 
 /** Looks up the class or studio and returns what the preview should show (null if not found). */
-export async function loadPreview(route, apiBase) {
+export async function loadPreview(route, apiBase, opts = {}) {
   if (!route || !apiBase) return null;
   if (route.kind === 'code') {
     // tamareen.app/c/<code>: the backend turns the code into the class's long id.
     const found = await post(apiBase, '/links/resolve', { classCode: route.code });
     if (found?.kind !== 'class' || !found.id) return null;
-    const preview = await loadPreview({ kind: 'class', id: found.id }, apiBase);
+    const preview = await loadPreview({ kind: 'class', id: found.id }, apiBase, opts);
     // The app only knows /class/<id>, so "Open in app" uses the long id.
     return preview
       ? { ...preview, classId: found.id, appPath: `/class/${encodeURIComponent(found.id)}`, canonicalPath: `/class/${encodeURIComponent(found.id)}` }
@@ -73,20 +100,33 @@ export async function loadPreview(route, apiBase) {
     const studioName = studio?.name || c.host?.name;
     const kind = c.isEvent ? 'Event' : 'Class';
     const facts = [when(c.startTime || c.start_time), studio?.area, credits(c.credits)].filter(Boolean).join(' · ');
-    return {
-      title: studioName ? `${name} ${c.isEvent && studio?.hostOnly ? 'hosted by' : 'at'} ${studioName}` : name,
-      description: clip(`${kind} · ${facts}. Book it on Tamareen.`, 140),
+    const title = studioName ? `${name} ${c.isEvent && studio?.hostOnly ? 'hosted by' : 'at'} ${studioName}` : name;
+    const about = clip(c.description, 400);
+    const out = {
+      title,
+      description: about
+        ? clip(`${kind} · ${facts}. ${about}`, 158)
+        : clip(`${kind} · ${facts}. Book it on Tamareen.`, 158),
       image: c.images?.[0] || c.imageUrl || studio?.imageUrl || studio?.images?.[0] || null,
     };
+    if (opts.full) Object.assign(out, classSeo(c, studio, { name, title, kind, about, url: `${SITE_URL}/class/${encodeURIComponent(c.uuid || route.id)}` }));
+    return out;
   }
   const studio = route.kind === 'short'
     ? await findStudioByShortName(apiBase, route.slug)
     : (await post(apiBase, '/gyms/list', { gymId: route.id, pageSize: 1 }))?.[0];
   if (!studio) return null;
   const place = placeLine(studio.area, studio.location);
+  const about = clip(studio.description, 600);
+  const classes = opts.full && studio.uuid
+    ? await post(apiBase, '/classes/list', { gymId: studio.uuid, pageSize: 30 }).catch(() => null)
+    : null;
   return {
+    ...(opts.full ? studioSeo(studio, place, about, Array.isArray(classes) ? classes : []) : {}),
     title: studio.name,
-    description: clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
+    description: about
+      ? clip(`${studio.name}, ${String(studio.area || '').trim() || 'Beirut'}: ${about}`, 158)
+      : clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
     image: studio.imageUrl || studio.images?.[0] || null,
     studioId: studio.uuid || null,
     // One main address per studio for Google: its short link when it has one.
@@ -94,6 +134,100 @@ export async function loadPreview(route, apiBase) {
     // The app only knows /gym/<id>, so "Open in app" always uses the long id.
     appPath: studio.uuid ? `/gym/${encodeURIComponent(studio.uuid)}` : null,
   };
+}
+
+/** Text and search labels for a class or event page. */
+function classSeo(c, studio, { name, title, kind, about, url }) {
+  const start = c.startTime || c.start_time;
+  const end = c.endTime || c.end_time;
+  const studioName = studio?.name || c.host?.name || '';
+  const place = placeLine(studio?.area, studio?.location || c.location);
+  const facts = [
+    start ? when(start) : '',
+    c.durationMinutes ? `${c.durationMinutes} min` : '',
+    LEVELS[c.level] || '',
+    credits(c.credits),
+    c.isFull ? 'Full' : Number.isFinite(c.seatsLeft) ? `${c.seatsLeft} spot${c.seatsLeft === 1 ? '' : 's'} left` : '',
+    c.womenOnly ? 'Women only' : '',
+  ].filter(Boolean).join(' · ');
+  const studioLink = studio ? `<a href="${esc(studioSharePath(studio))}">${esc(studioName)}</a>` : esc(studioName);
+  const bodyHtml = [
+    '<main class="px-6 py-10 text-white">',
+    `<p>${esc(kind)}${studioName ? ` at ${studioLink}` : ''}</p>`,
+    `<h1>${esc(name)}</h1>`,
+    place ? `<p>${esc(place)}</p>` : '',
+    facts ? `<p>${esc(facts)}</p>` : '',
+    about ? `<p>${esc(about)}</p>` : '',
+    `<p>Book this ${kind.toLowerCase()} in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,
+    getApp,
+    '</main>',
+  ].join('');
+  const where = geo(studio?.latitude ?? c.latitude, studio?.longitude ?? c.longitude);
+  const jsonLd = start ? {
+    '@context': 'https://schema.org',
+    '@type': 'Event',
+    name: title,
+    ...(about ? { description: about } : {}),
+    url,
+    startDate: start,
+    ...(end ? { endDate: end } : {}),
+    eventStatus: 'https://schema.org/EventScheduled',
+    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+    location: {
+      '@type': 'Place',
+      name: studioName || place || 'Beirut',
+      address: address(studio, c.location),
+      ...(where ? { geo: where } : {}),
+    },
+    ...(studio ? { organizer: { '@type': 'Organization', name: studioName, url: studioUrl(studio) } } : {}),
+    offers: {
+      '@type': 'Offer',
+      url,
+      availability: c.isFull ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+    },
+  } : null;
+  return { bodyHtml, jsonLd };
+}
+
+/** Text and search labels for a studio (or event host) page. */
+function studioSeo(studio, place, about, classes) {
+  const now = Date.now();
+  const seen = new Set();
+  const upcoming = classes
+    .filter((c) => c?.uuid && new Date(c.startTime || c.start_time).getTime() > now && !seen.has(c.uuid) && seen.add(c.uuid))
+    .sort((a, b) => new Date(a.startTime || a.start_time) - new Date(b.startTime || b.start_time))
+    .slice(0, 12);
+  const hours = hoursList(studio.openingHours || studio.opening_hours);
+  const where = geo(studio.latitude, studio.longitude);
+  const bodyHtml = [
+    '<main class="px-6 py-10 text-white">',
+    `<h1>${esc(studio.name)}</h1>`,
+    place ? `<p>${esc(place)}</p>` : '',
+    about ? `<p>${esc(about)}</p>` : '',
+    where ? `<p><a href="https://www.google.com/maps/search/?api=1&amp;query=${where.latitude},${where.longitude}">Directions</a></p>` : '',
+    hours.length ? `<h2>Opening hours</h2><ul>${hours.map((d) => `<li>${cap(d.day)}: ${d.open}–${d.close}</li>`).join('')}</ul>` : '',
+    upcoming.length
+      ? `<h2>Upcoming classes</h2><ul>${upcoming.map((c) => `<li><a href="${esc(classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(when(c.startTime || c.start_time))} · ${esc(credits(c.credits))}</li>`).join('')}</ul>`
+      : '',
+    `<p>Book ${esc(studio.name)} classes in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,
+    getApp,
+    '</main>',
+  ].join('');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': studio.hostOnly ? 'SportsOrganization' : 'ExerciseGym',
+    name: studio.name,
+    ...(about ? { description: about } : {}),
+    url: studioUrl(studio),
+    ...(studio.hostOnly ? { location: { '@type': 'Place', address: address(studio) } } : { address: address(studio) }),
+    ...(where && !studio.hostOnly ? { geo: where } : {}),
+    ...(hours.length && !studio.hostOnly ? {
+      openingHoursSpecification: hours.map((d) => ({
+        '@type': 'OpeningHoursSpecification', dayOfWeek: `https://schema.org/${cap(d.day)}`, opens: d.open, closes: d.close,
+      })),
+    } : {}),
+  };
+  return { bodyHtml, jsonLd };
 }
 
 /** Head tags for a shared link. `preview` null → a generic Tamareen preview that isn't indexed. */
@@ -120,6 +254,7 @@ export function renderSharedHead(route, preview) {
     `<meta name="twitter:title" content="${esc(ogTitle)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${esc(image)}" />`,
+    ...(preview?.jsonLd ? [jsonScript(preview.jsonLd)] : []),
   ].join('\n    ');
 }
 
@@ -131,6 +266,9 @@ export function fillShell(shell, route, preview) {
   const appArg = `${SITE_URL}${preview?.appPath || routePath(route)}`;
   return shell
     .replace('<!--seo-head-->', renderSharedHead(route, preview))
+    // Readable text for search engines and AI tools that don't run JavaScript.
+    // The web app replaces it as soon as it starts.
+    .replace('<div id="root"></div>', `<div id="root">${preview?.bodyHtml || ''}</div>`)
     .replace(
       /<meta name="apple-itunes-app" content="[^"]*" \/>/,
       `<meta name="apple-itunes-app" content="app-id=${APP_STORE_ID}, app-argument=${esc(appArg)}" />`,
