@@ -1,21 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Menu as MenuIcon, X, ArrowRight, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Logo from './Logo';
 import { detectStore } from '../config/links';
 
 const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    // Passive listener improves scroll performance
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   useEffect(() => {
     if (mobileMenuOpen) {
@@ -26,10 +15,10 @@ const Navbar: React.FC = () => {
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { name: "What's on", href: '/explore/' },
     { name: 'How it works', href: '/#how' },
     { name: 'Features', href: '/#features' },
     { name: 'Pricing', href: '/#pricing' },
+    { name: 'Explore', href: '/explore/' },
     { name: 'FAQ', href: '/#faq' },
   ];
 
@@ -46,79 +35,45 @@ const Navbar: React.FC = () => {
 
   return (
     <>
-      <nav
-        className={`fixed top-0 w-full z-[100] transition-all duration-500 select-none ${
-          isScrolled || mobileMenuOpen
-            ? 'bg-app-bg/95 backdrop-blur-xl border-b border-white/10 py-2 md:py-3'
-            : 'bg-transparent py-6 md:py-8'
-        }`}
-      >
-        <div className="max-w-[1440px] mx-auto px-4 min-[380px]:px-6 lg:px-12">
-          <div className="flex justify-between items-center">
-            {/* MASSIVE UPPER LEFT LOGO - FIXED SIZE */}
-            <a
-              href="/"
-              aria-label="Tamareen home"
-              className="flex-shrink-0 flex items-center cursor-pointer group transition-transform active:scale-95 z-[110]"
-            >
-              <Logo className={`w-auto transition-all duration-500 ${isScrolled ? 'h-[18px] min-[380px]:h-5 md:h-6' : 'h-5 min-[380px]:h-6 sm:h-7 md:h-8'}`} />
-            </a>
+      {/* Same top bar as What's on and the studio/class pages. */}
+      <nav aria-label="Main" className="fixed top-0 w-full z-[100] select-none border-b border-[#2c2c2e] bg-[rgba(18,18,18,0.94)] backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-3 px-4 lg:h-[76px] lg:px-8">
+          <a href="/" aria-label="Tamareen home" className="z-[110] flex min-h-[44px] flex-shrink-0 items-center">
+            <img src="/brand/tamareen-logo.svg" alt="" width={148} height={20} className="h-[18px] w-auto lg:h-6" />
+          </a>
 
-            {/* DESKTOP NAVIGATION */}
-            <div className="hidden xl:flex items-center gap-8 2xl:gap-12 ml-10">
-              <div className="flex items-center gap-7 2xl:gap-10">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.name}
-                    href={link.href}
-                    className="text-white/60 hover:text-white transition-colors text-sm font-medium tracking-tight whitespace-nowrap"
-                  >
-                    {link.name}
-                  </a>
-                ))}
-              </div>
-              
-              <div className="h-10 w-px bg-white/10"></div>
-
-              {/* STUDIO OWNER SPECIFIC SECTION */}
-              <div className="flex items-center gap-4">
-                <a
-                  href="/partners/"
-                  className={`group relative flex flex-col items-start whitespace-nowrap bg-white/[0.06] hover:bg-app-lime/10 border border-app-lime/25 hover:border-app-lime/60 transition-all ${isScrolled ? 'px-4 py-2 rounded-2xl' : 'px-6 py-3 rounded-2xl'}`}
-                >
-                  <span className={`flex items-center gap-1.5 font-semibold text-app-lime tracking-tight transition-all ${isScrolled ? 'text-[9px] mb-0.5' : 'text-[11px] mb-0.5'}`}>
-                    <Building2 className={isScrolled ? "w-3 h-3" : "w-3.5 h-3.5"} /> For studios
-                  </span>
-                  <span className={`text-white font-semibold tracking-tight leading-tight group-hover:text-app-lime transition-colors ${isScrolled ? 'text-sm' : 'text-lg'}`}>
-                    Partner with us
-                  </span>
+          {/* Computers */}
+          <ul className="hidden lg:flex gap-1.5">
+            {navLinks.map((link) => (
+              <li key={link.name}>
+                <a href={link.href} className="inline-flex min-h-[44px] items-center rounded-[10px] px-3 text-[16px] text-[#c2c2be] hover:text-white">
+                  {link.name}
                 </a>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden lg:flex items-center gap-2.5">
+            <a href="/partners/" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl border border-[#8e8e91] px-[18px] text-[15px] font-semibold text-white">
+              Partner with us
+            </a>
+            <button onClick={handleDownload} className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl bg-[#B4E443] px-[18px] text-[15px] font-semibold text-[#121212]">
+              Download app
+            </button>
+          </div>
 
-                <button
-                  onClick={handleDownload}
-                  className={`whitespace-nowrap bg-app-lime hover:bg-brand-400 text-[#141414] font-semibold tracking-tight shadow-[0_8px_30px_-8px_rgba(188,232,81,0.5)] hover:-translate-y-0.5 transition-all ${isScrolled ? 'px-6 py-2.5 rounded-2xl text-sm' : 'px-8 py-3.5 rounded-2xl text-[15px]'}`}
-                >
-                  Download app
-                </button>
-              </div>
-            </div>
-
-            {/* MOBILE NAVIGATION BUTTONS */}
-            <div className="xl:hidden z-[110] flex items-center gap-3">
-               <a
-                  href="/explore/"
-                  className="inline-flex min-h-[44px] items-center rounded-2xl border border-white/25 bg-white/[0.06] px-3 min-[380px]:px-4 text-[15px] font-semibold text-white active:scale-95 transition-all"
-               >
-                  Explore
-               </a>
-               <button
-                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                  className="text-white p-2.5 sm:p-3 rounded-2xl bg-white/[0.08] border border-white/10 active:scale-90 transition-all flex items-center justify-center"
-                  aria-label="Toggle Menu"
-                >
-                  {mobileMenuOpen ? <X className="w-6 h-6 sm:w-8 sm:h-8" /> : <MenuIcon className="w-6 h-6 sm:w-8 sm:h-8" />}
-                </button>
-            </div>
+          {/* Phones and tablets */}
+          <div className="z-[110] flex items-center gap-2 lg:hidden">
+            <a href="/explore/" className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-xl border border-[#8e8e91] px-3.5 text-[15px] font-semibold text-white">
+              Explore
+            </a>
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#8e8e91] text-white"
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
+            </button>
           </div>
         </div>
       </nav>
@@ -131,7 +86,7 @@ const Navbar: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-app-bg z-[90] xl:hidden flex flex-col overflow-y-auto scrollbar-hide"
+            className="fixed inset-0 bg-app-bg z-[90] lg:hidden flex flex-col overflow-y-auto scrollbar-hide"
           >
              <div className="flex flex-col p-6 pt-28 pb-12 min-h-full max-w-lg mx-auto w-full">
                 {/* Studio Section - Top of Mobile Menu */}
