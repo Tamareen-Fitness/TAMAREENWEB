@@ -12,7 +12,7 @@ import { liveSitemap, sitemapIndex } from './sitemap.mjs';
 import { typePlaceRoute, loadTypePlace } from './places.mjs';
 import { weeklyRoute, loadWeekly, weeklyPath } from './weekly.mjs';
 import { classSharePath, studioSharePath } from './routes.mjs';
-import { toPublicExplore, freshen, exploreBodyHtml, exploreDataScript } from './explore.mjs';
+import { toTonightData, freshenTonight, fetchTonightLists, renderTonight, toOldExploreShape } from './tonight.mjs';
 import { loadPageData, preloadScript } from './pagedata.mjs';
 import { parsePhotoRequest, smallPhoto, learnPhotoLinks } from './photos.mjs';
 
@@ -48,24 +48,15 @@ const EXPLORE_FRESH_MS = 60_000;
 let exploreCache = { list: null, at: 0 };
 let exploreFetch = null;
 async function fetchExplore() {
-  const res = await fetch(`${API_BASE}/home/main`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: '{}',
-    signal: AbortSignal.timeout(4000),
-  });
-  if (!res.ok) throw new Error(`home ${res.status}`);
-  const json = await res.json();
-  const data = json?.success?.data ?? json?.data;
-  if (!data) throw new Error('home: no data');
-  return toPublicExplore(data);
+  // Classes, studios and class types, cut down to public fields (share/tonight.mjs).
+  return toTonightData(await fetchTonightLists(API_BASE));
 }
 async function refreshExplore() {
   try {
     exploreFetch ||= fetchExplore().finally(() => { exploreFetch = null; });
     const list = await exploreFetch;
     // An empty answer from a hiccup never replaces a good list.
-    const empty = !list.events.length && !list.classes.length && !list.studios.length;
+    const empty = !list.sessions.length;
     if (!empty || !exploreCache.list) exploreCache = { list, at: Date.now() };
   } catch {
     if (!exploreCache.list) {
@@ -82,10 +73,10 @@ async function getExplore() {
   if (exploreCache.list) {
     // Old copy: answer with it now, refresh behind the scenes, so a slow backend never slows the page.
     if (Date.now() - exploreCache.at >= EXPLORE_FRESH_MS) refreshExplore();
-    return freshen(exploreCache.list);
+    return freshenTonight(exploreCache.list);
   }
   await refreshExplore();
-  return freshen(exploreCache.list || { events: [], classes: [], studios: [], updatedAt: null });
+  return freshenTonight(exploreCache.list || { sessions: [], studios: [], types: [], updatedAt: null });
 }
 
 // The What's on page frame (head, fonts, app script), built with the site.
@@ -196,18 +187,12 @@ export const sharedLink = onRequest(
       }
       const list = await getExplore();
       res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
-      if (req.path === '/api/explore') { res.status(200).json(list); return; }
-      try {
-        const shell = await getExploreShell();
-        const body = exploreBodyHtml(list);
-        const html = shell
-          .replace(/<div id="root">[\s\S]*?<\/main><\/div>/, `<div id="root">${body}</div>`)
-          .replace('</head>', `${exploreDataScript(list)}</head>`);
-        res.set('Content-Type', 'text/html; charset=utf-8');
-        res.status(200).send(html);
-      } catch {
-        res.redirect(302, '/web-shell.html');
-      }
+      if (req.path === '/api/explore') { res.status(200).json(toOldExploreShape(list)); return; }
+      // "Tonight in Beirut": the whole page is built here (share/tonight.mjs). Filters
+      // (?day=, ?type=, ?all=1) are plain links, so it works without scripts too.
+      const q = (k) => (typeof req.query?.[k] === 'string' ? req.query[k].slice(0, 40) : undefined);
+      res.set('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).send(renderTonight(list, Date.now(), { day: q('day'), type: q('type'), all: q('all') }));
       return;
     }
 

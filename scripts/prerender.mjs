@@ -29,15 +29,13 @@ fs.rmSync(path.join(dist, 'explore'), { recursive: true, force: true });
 
 // A copy of today's public What's on list, used only if the backend is down when a fresh
 // server copy starts (so the page is never empty).
-const { toPublicExplore } = await import(pathToFileURL(path.join(root, 'share', 'explore.mjs')).href);
+const { toTonightData, fetchTonightLists } = await import(pathToFileURL(path.join(root, 'share', 'tonight.mjs')).href);
 const apiBase = String(process.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 if (/^https?:\/\//.test(apiBase)) {
   try {
-    const res = await fetch(`${apiBase}/home/main`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
-    const json = await res.json();
-    const list = toPublicExplore(json?.success?.data ?? json?.data ?? {});
+    const list = toTonightData(await fetchTonightLists(apiBase, 10000));
     fs.writeFileSync(path.join(dist, 'explore-snapshot.json'), JSON.stringify(list));
-    console.log(`saved What's on copy (${list.classes.length} classes, ${list.events.length} events, ${list.studios.length} studios)`);
+    console.log(`saved What's on copy (${list.sessions.length} sessions, ${list.studios.length} studios, ${list.types.length} types)`);
   } catch (e) {
     console.warn(`What's on copy not saved: ${e.message}`);
   }
