@@ -71,7 +71,7 @@ const DashboardPreview: React.FC<{ compact?: boolean }> = ({ compact = false }) 
           <div className="flex items-start justify-between gap-4 mb-5">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-[11px] text-neutral-500 mb-1">
-                <span>Saturday, November 28</span>
+                <span>Today</span>
                 <span className="hidden sm:inline-flex items-center gap-1 bg-white border border-black/5 rounded-full px-2 py-0.5 font-medium text-neutral-700"><RefreshCw className="w-2.5 h-2.5" /> updated 12:51</span>
               </div>
               <h3 className="text-xl md:text-[28px] font-extrabold tracking-[-0.03em] leading-tight">Good afternoon, Studio.</h3>

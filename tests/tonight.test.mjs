@@ -88,3 +88,22 @@ test('weekend story uses the busiest class type that weekend', () => {
   // Only dance at the weekend -> dance.
   assert.equal(buildTonight(toTonightData(raw), NOW, {}).stories[0].titleLines.join(' '), 'Dance this weekend.');
 });
+
+test('board shows only the day the page is about', () => {
+  const late = Date.parse('2026-12-17T21:30:00+02:00'); // after 9 PM: page is about tomorrow
+  const data = toTonightData({
+    ...raw,
+    classes: [
+      { uuid: 'b1', name: 'Fri Early', startTime: at(9, 1), credits: 30, gymId: 'g1' },
+      { uuid: 'b2', name: 'Sat Class', startTime: at(10, 2), credits: 30, gymId: 'g1' },
+    ],
+  });
+  const m = buildTonight(data, late, {});
+  assert.equal(m.mode, 'tomorrow');
+  assert.deepEqual(m.board.map((s) => s.uuid), ['b1']);
+  const html = renderTonight(data, late, {});
+  assert.match(html, /<h2 id="soon">First up tomorrow<\/h2>/);
+  // Tonight mode keeps today's classes only.
+  const day = buildTonight(toTonightData(raw), NOW, {});
+  assert.ok(day.board.every((s) => s.startTime.startsWith('2026-12-17')));
+});

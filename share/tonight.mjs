@@ -206,8 +206,8 @@ export function buildTonight(data, now = Date.now(), query = {}) {
   const place = (s) => [studioOf(s)?.name, studioOf(s)?.area].filter(Boolean).join(' · ');
   const photoOf = (s) => s.imageUrl || studioOf(s)?.cover || null;
 
-  // Starting soon: the next 5 from now.
-  const board = sessions.slice(0, 5);
+  // The board: the next 5 on the day the page is about (tonight, or tomorrow) - never later days.
+  const board = sessions.filter((s) => dayKey(Date.parse(s.startTime)) === focusKey).slice(0, 5);
   const shown = new Set(board.map((s) => s.uuid));
   const moreCount = sessions.filter((s) => dayKey(Date.parse(s.startTime)) === focusKey && !shown.has(s.uuid)).length;
 
@@ -387,7 +387,7 @@ function boardHtml(m) {
 <a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
   }).join('');
   const more = m.moreCount ? `<a href="/explore/?day=${m.focusKey}#all">${m.moreCount} more ${m.mode === 'tonight' ? 'tonight' : 'tomorrow'}</a>` : '';
-  return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">Starting soon</h2>${more}</div><ol>${rows}</ol></section>`;
+  return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">${m.mode === 'tonight' ? 'Starting soon' : 'First up tomorrow'}</h2>${more}</div><ol>${rows}</ol></section>`;
 }
 
 function emptyBoardHtml() {

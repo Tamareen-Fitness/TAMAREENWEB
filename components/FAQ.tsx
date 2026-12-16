@@ -13,7 +13,7 @@ export interface FAQItem {
 const ranges = [
   ['Pilates reformer', '24–40'],
   ['Boxing / strength / HIIT', '20–36'],
-  ['Premium specialty', '32–48'],
+  ['Premium specialty', '32–50'],
   ['Yoga / mat / dance', '16–28'],
   ['Gym day-pass', '12–24'],
 ];
@@ -25,7 +25,7 @@ export const faqs: FAQItem[] = [
   },
   {
     question: 'How do credits work?',
-    text: 'Credits are your in-app currency for booking classes. Each class has its own credit value, usually between 12 and 40 credits, and you can spend your credits at any partner studio.',
+    text: 'Credits are your in-app currency for booking classes. Each class has its own credit value, usually between 12 and 50 credits depending on the class, and you can spend your credits at any partner studio.',
   },
   {
     question: 'How much does Tamareen cost?',
@@ -37,7 +37,7 @@ export const faqs: FAQItem[] = [
   },
   {
     question: 'How many classes can I book?',
-    text: 'It depends on the activity. Typical ranges are pilates reformer 24–40 credits, boxing, strength and HIIT 20–36, premium specialty 32–48, yoga, mat and dance 16–28, and a gym day-pass 12–24. On average Spark covers 1–2 classes, Flow 3–5 and Pulse 7–10.',
+    text: 'It depends on the activity. Typical ranges are pilates reformer 24–40 credits, boxing, strength and HIIT 20–36, premium specialty 32–50, yoga, mat and dance 16–28, and a gym day-pass 12–24. On average Spark covers 1–2 classes, Flow 3–5 and Pulse 7–10.',
     rich: (
       <div className="space-y-4">
         <p>It depends on the activity. Typical credit ranges:</p>
