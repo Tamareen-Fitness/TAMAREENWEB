@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, Share } from 'lucide-react';
 import Logo from '../Logo';
 import { NotFoundError } from '../../config/api';
 import { rectButton } from './BookButton';
@@ -45,17 +45,58 @@ export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNo
   );
 };
 
-/** Round translucent back button over a photo, like the app's, plus the logo linking home. */
-export const PhotoButtons: React.FC<{ backHref: string; backLabel: string }> = ({ backHref, backLabel }) => (
+/**
+ * Round translucent back button over a photo, like the app's, plus Share and the
+ * logo linking home. `sharePath` is the short address (/c/<code> or /<short name>).
+ */
+export const PhotoButtons: React.FC<{ backHref: string; backLabel: string; sharePath?: string; shareTitle?: string }> = ({
+  backHref, backLabel, sharePath, shareTitle,
+}) => (
   <>
     <a href={backHref} aria-label={backLabel} className="absolute left-5 top-5 w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center">
       <ChevronLeft className="w-6 h-6 text-white" />
     </a>
-    <a href="/" aria-label="Tamareen home" className="absolute right-5 top-5 h-11 px-4 rounded-full bg-black/45 backdrop-blur flex items-center">
-      <Logo className="h-4 w-auto" />
-    </a>
+    <div className="absolute right-5 top-5 flex items-center gap-2">
+      {sharePath && <ShareButton path={sharePath} title={shareTitle || 'Tamareen'} />}
+      <a href="/" aria-label="Tamareen home" className="h-11 px-4 rounded-full bg-black/45 backdrop-blur flex items-center">
+        <Logo className="h-4 w-auto" />
+      </a>
+    </div>
   </>
 );
+
+/** Shares the short link: the phone's share sheet, or copies it on a computer. */
+const ShareButton: React.FC<{ path: string; title: string }> = ({ path, title }) => {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const t = window.setTimeout(() => setCopied(false), 1800);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const onShare = async () => {
+    const url = `https://tamareen.app${path}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      /* the share sheet was closed */
+    }
+  };
+  return (
+    <span className="relative">
+      <button type="button" onClick={onShare} aria-label="Share" className="w-11 h-11 rounded-full bg-black/45 backdrop-blur flex items-center justify-center">
+        <Share className="w-5 h-5 text-white" />
+      </button>
+      {copied && (
+        <span role="status" className="absolute right-0 top-12 whitespace-nowrap rounded-full bg-black/80 px-3 py-1.5 text-[13px] text-white">Link copied</span>
+      )}
+    </span>
+  );
+};
 
 type Load<T> = { state: 'loading' } | { state: 'ready'; data: T } | { state: 'missing' } | { state: 'error' };
 

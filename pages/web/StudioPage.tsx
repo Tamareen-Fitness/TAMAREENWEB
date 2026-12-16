@@ -3,6 +3,7 @@ import { MapPin } from 'lucide-react';
 import {
   getStudio, getStudioBySlug, listStudioClasses, studioImage, dayKey, dayChipLabel, isUpcoming, placeLine, Studio, ClassItem,
 } from '../../config/api';
+import { studioSharePath } from '../../share/routes.mjs';
 import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
 import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
@@ -67,7 +68,7 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; path: string 
     >
       <div className="relative">
         <Photo src={studioImage(studio)} alt={studio.name} className="w-full aspect-[5/4] rounded-br-[56px]" />
-        <PhotoButtons backHref="/explore/" backLabel="Back to Explore" />
+        <PhotoButtons backHref="/explore/" backLabel="Back to Explore" sharePath={studioSharePath(studio)} shareTitle={studio.name} />
       </div>
 
       <div className="px-6">

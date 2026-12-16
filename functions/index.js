@@ -1,4 +1,4 @@
-// Serves shared class / studio links (/class/<id>, /gym/<id>, /<studio short name>) with that class's or
+// Serves shared class / studio links (/class/<id>, /gym/<id>, /<studio short name>, /c/<class code>) with that class's or
 // studio's own title, photo and description, so WhatsApp, iMessage, Instagram and
 // Google show a real preview. The page then loads the normal web app.
 //
@@ -104,9 +104,9 @@ export const sharedLink = onRequest(
       if (route) {
         const preview = await loadPreview(route, API_BASE).catch(() => null);
         if (preview?.image) {
-          // A short link (/<short name>) shows its studio's photo card.
-          const ogKind = route.kind === 'short' ? 'gym' : route.kind;
-          const ogId = route.kind === 'short' ? preview.studioId : route.id;
+          // Short links show the photo card of the studio or class they lead to.
+          const ogKind = route.kind === 'short' ? 'gym' : route.kind === 'code' ? 'class' : route.kind;
+          const ogId = route.kind === 'short' ? preview.studioId : route.kind === 'code' ? preview.classId : route.id;
           preview.image = ogId ? `${SITE_URL}/og/${ogKind}/${encodeURIComponent(ogId)}.jpg?v=2` : null;
         }
         html = fillShell(shell, route, preview);

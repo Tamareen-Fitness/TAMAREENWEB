@@ -8,7 +8,7 @@ const DEFAULT_IMAGE = `${SITE_URL}/brand/og-image.png`;
 const APP_STORE_ID = '6760870297';
 const TZ = 'Asia/Beirut';
 
-import { sharedRoute, routePath } from './routes.mjs';
+import { sharedRoute, routePath, isShortName } from './routes.mjs';
 
 export { sharedRoute };
 
@@ -53,6 +53,16 @@ export async function findStudioByShortName(apiBase, slug) {
 /** Looks up the class or studio and returns what the preview should show (null if not found). */
 export async function loadPreview(route, apiBase) {
   if (!route || !apiBase) return null;
+  if (route.kind === 'code') {
+    // tamareen.app/c/<code>: the backend turns the code into the class's long id.
+    const found = await post(apiBase, '/links/resolve', { classCode: route.code });
+    if (found?.kind !== 'class' || !found.id) return null;
+    const preview = await loadPreview({ kind: 'class', id: found.id }, apiBase);
+    // The app only knows /class/<id>, so "Open in app" uses the long id.
+    return preview
+      ? { ...preview, classId: found.id, appPath: `/class/${encodeURIComponent(found.id)}`, canonicalPath: `/class/${encodeURIComponent(found.id)}` }
+      : null;
+  }
   if (route.kind === 'class') {
     const details = await post(apiBase, '/class/details', { classId: route.id });
     const c = details?.class;
@@ -79,6 +89,8 @@ export async function loadPreview(route, apiBase) {
     description: clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
     image: studio.imageUrl || studio.images?.[0] || null,
     studioId: studio.uuid || null,
+    // One main address per studio for Google: its short link when it has one.
+    canonicalPath: isShortName(studio.slug) ? `/${studio.slug}` : null,
     // The app only knows /gym/<id>, so "Open in app" always uses the long id.
     appPath: studio.uuid ? `/gym/${encodeURIComponent(studio.uuid)}` : null,
   };
@@ -86,7 +98,7 @@ export async function loadPreview(route, apiBase) {
 
 /** Head tags for a shared link. `preview` null → a generic Tamareen preview that isn't indexed. */
 export function renderSharedHead(route, preview) {
-  const url = `${SITE_URL}${routePath(route)}`;
+  const url = `${SITE_URL}${preview?.canonicalPath || routePath(route)}`;
   const title = preview ? `${preview.title} | Tamareen` : 'Tamareen – Book fitness classes in Beirut';
   const ogTitle = preview ? preview.title : 'Tamareen';
   const description = preview?.description || 'Book pilates, reformer, yoga, boxing and dance classes in Beirut with one credit wallet.';

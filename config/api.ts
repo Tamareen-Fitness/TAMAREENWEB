@@ -86,6 +86,16 @@ export const getStudioBySlug = async (slug: string): Promise<Studio> => {
   return hits[0];
 };
 
+/** tamareen.app/c/<code> → the class's long id (backend /links/resolve). */
+export const classIdFromCode = async (code: string): Promise<string> => {
+  const found = await post<{ kind: string; id: string }>('/links/resolve', { classCode: code }).catch((e) => {
+    // An older backend without short links answers "not found" too.
+    throw e instanceof NotFoundError ? e : new NotFoundError(String(e?.message || 'link not found'));
+  });
+  if (found?.kind !== 'class' || !found.id) throw new NotFoundError('class not found');
+  return found.id;
+};
+
 export const listStudioClasses = (gymId: string) =>
   post<ClassItem[]>('/classes/list', { gymId, pageSize: 60 });
 

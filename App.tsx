@@ -25,6 +25,7 @@ export type Page = 'user' | 'studio' | 'privacy' | 'support';
 export type WebRoute =
   | { kind: 'class' | 'gym'; id: string }
   | { kind: 'short'; slug: string }
+  | { kind: 'code'; code: string }
   | { kind: 'explore' };
 
 export const webRouteFromPath = (path: string): WebRoute | null => {
@@ -35,6 +36,7 @@ export const webRouteFromPath = (path: string): WebRoute | null => {
 
 export const WebApp: React.FC<{ route: WebRoute }> = ({ route }) => {
   if (route.kind === 'class') return <ClassPage id={route.id} />;
+  if (route.kind === 'code') return <ClassPage code={route.code} />;
   if (route.kind === 'gym') return <StudioPage id={route.id} />;
   if (route.kind === 'short') return <StudioPage slug={route.slug} />;
   return <ExplorePage />;

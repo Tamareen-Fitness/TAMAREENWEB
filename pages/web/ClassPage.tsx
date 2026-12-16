@@ -1,20 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { MapPin } from 'lucide-react';
 import {
-  getClassDetails, getStudio, classTitle, classImage, formatShortDay, formatTime, whenChip,
+  getClassDetails, getStudio, classIdFromCode, classTitle, classImage, formatShortDay, formatTime, whenChip,
   creditsLabel, isUpcoming, freeCancelLabel, placeLine, Studio, ClassDetails,
 } from '../../config/api';
+import { classSharePath } from '../../share/routes.mjs';
 import { WebShell, PhotoButtons, useLoad, LoadingBlock, MessageBlock, Photo, dots } from '../../components/web/WebShell';
 import { BookBar, GetTheAppCard } from '../../components/web/GetTheApp';
 import { TimeChip, ChipRow } from '../../components/web/Chips';
 
-const ClassPage: React.FC<{ id: string }> = ({ id }) => {
+const ClassPage: React.FC<{ id?: string; code?: string }> = ({ id: givenId, code }) => {
   const res = useLoad(async () => {
+    // tamareen.app/c/<code>: find the class's long id first.
+    const id = givenId || (code ? await classIdFromCode(code) : '');
     const details = await getClassDetails(id);
     const gymId = details.class.gymId || details.class.host?.uuid;
     const studio = gymId ? await getStudio(gymId).catch(() => null) : null;
-    return { details, studio };
-  }, [id]);
+    return { details, studio, id };
+  }, [givenId, code]);
 
   const title = res.state === 'ready' ? classTitle(res.data.details.class) : null;
   useEffect(() => {
@@ -28,7 +31,7 @@ const ClassPage: React.FC<{ id: string }> = ({ id }) => {
   if (res.state === 'error') {
     return <WebShell><MessageBlock title="Couldn't load this class" text="Please check your connection and try again." /></WebShell>;
   }
-  return <ClassView details={res.data.details} studio={res.data.studio} path={`class/${encodeURIComponent(id)}`} />;
+  return <ClassView details={res.data.details} studio={res.data.studio} path={`class/${encodeURIComponent(res.data.id)}`} />;
 };
 
 const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: string }> = ({ details, studio, path }) => {
@@ -73,7 +76,7 @@ const ClassView: React.FC<{ details: ClassDetails; studio: Studio | null; path: 
     <WebShell header={false} bar={bar}>
       <div className="relative">
         <Photo src={classImage(c)} alt={name} className={`w-full rounded-br-[56px] ${isEvent ? 'aspect-[4/5]' : 'aspect-[5/4]'}`} />
-        <PhotoButtons backHref={studioHref} backLabel={studioName ? `Back to ${studioName}` : 'Back'} />
+        <PhotoButtons backHref={studioHref} backLabel={studioName ? `Back to ${studioName}` : 'Back'} sharePath={classSharePath(c.uuid)} shareTitle={name} />
       </div>
 
       <div className="px-6">

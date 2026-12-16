@@ -2,7 +2,8 @@
 // step (preview.mjs) and the hosting function, so all of them always agree.
 //   /class/<id>      a class or event
 //   /gym/<id>        a studio, by its long id (what the app shares)
-//   /<short name>    a studio, by the short name an admin gave it (Instagram bio)
+//   /<short name>    a studio, by its short name (made from its name)
+//   /c/<code>        a class or event, by its 8-character code
 
 // The website's own pages: never treated as a studio's short name.
 // (The backend also refuses these as short names.)
@@ -28,9 +29,42 @@ export function isShortName(value) {
   return s.length >= 3 && s.length <= 40 && SHORT_NAME.test(s) && !SITE_PAGES.includes(s) && !RESERVED.has(s);
 }
 
-/** → { kind: 'class' | 'gym', id } or { kind: 'short', slug } or null. */
+// Class codes: the first 10 hex digits of the class id (40 bits) in base 36,
+// 8 characters. Same rule as the backend (src/svc/apis/short-links.js).
+const CLASS_CODE = /^[0-9a-z]{8}$/;
+
+export function isClassCode(value) {
+  const c = String(value || '');
+  return CLASS_CODE.test(c) && parseInt(c, 36) < 2 ** 40;
+}
+
+/** "09a3d372-86c4-…" → "0bq7h2mk"; null for an id that isn't a normal uuid. */
+export function classShortCode(classId) {
+  const hex = String(classId || '').toLowerCase().replace(/-/g, '').slice(0, 10);
+  if (!/^[0-9a-f]{10}$/.test(hex)) return null;
+  return parseInt(hex, 16).toString(36).padStart(8, '0');
+}
+
+/** The short address to share for a class (/c/<code>), else its long one. */
+export function classSharePath(classId) {
+  const code = classShortCode(classId);
+  return code ? `/c/${code}` : `/class/${encodeURIComponent(classId)}`;
+}
+
+/** The short address to share for a studio (/<short name>), else its long one. */
+export function studioSharePath(studio) {
+  const slug = String(studio?.slug || '');
+  return isShortName(slug) ? `/${slug}` : `/gym/${encodeURIComponent(studio?.uuid || '')}`;
+}
+
+/** → { kind: 'class' | 'gym', id } or { kind: 'short', slug } or { kind: 'code', code } or null. */
 export function sharedRoute(pathname) {
   const p = String(pathname || '').replace(/\/+$/, '');
+  const coded = p.match(/^\/c\/([^/]+)$/);
+  if (coded) {
+    const code = coded[1].toLowerCase();
+    return isClassCode(code) ? { kind: 'code', code } : null;
+  }
   const m = p.match(/^\/(class|gym)\/([^/]+)$/);
   if (m) {
     let id = m[2];
@@ -47,5 +81,7 @@ export function sharedRoute(pathname) {
 
 /** The address of a shared link on tamareen.app, without the domain. */
 export function routePath(route) {
-  return route.kind === 'short' ? `/${route.slug}` : `/${route.kind}/${encodeURIComponent(route.id)}`;
+  if (route.kind === 'short') return `/${route.slug}`;
+  if (route.kind === 'code') return `/c/${route.code}`;
+  return `/${route.kind}/${encodeURIComponent(route.id)}`;
 }
