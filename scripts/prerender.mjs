@@ -21,11 +21,30 @@ for (const page of Object.keys(pages)) {
 // shell.html keeps the <!--seo-head--> marker: share/preview.mjs fills it per shared link.
 const shell = template.replace('<!--app-html-->', '');
 fs.writeFileSync(path.join(dist, 'shell.html'), shell);
-fs.mkdirSync(path.join(dist, 'explore'), { recursive: true });
-fs.writeFileSync(path.join(dist, 'explore', 'index.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', exploreIntroHtml));
+// What's on is served by the website's server code (functions/index.js), which puts the
+// live, public-only class list into this frame. No static /explore/index.html, or hosting
+// would serve that instead.
+fs.writeFileSync(path.join(dist, 'explore-shell.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', exploreIntroHtml));
+fs.rmSync(path.join(dist, 'explore'), { recursive: true, force: true });
+
+// A copy of today's public What's on list, used only if the backend is down when a fresh
+// server copy starts (so the page is never empty).
+const { toPublicExplore } = await import(pathToFileURL(path.join(root, 'share', 'explore.mjs')).href);
+const apiBase = String(process.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+if (/^https?:\/\//.test(apiBase)) {
+  try {
+    const res = await fetch(`${apiBase}/home/main`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
+    const json = await res.json();
+    const list = toPublicExplore(json?.success?.data ?? json?.data ?? {});
+    fs.writeFileSync(path.join(dist, 'explore-snapshot.json'), JSON.stringify(list));
+    console.log(`saved What's on copy (${list.classes.length} classes, ${list.events.length} events, ${list.studios.length} studios)`);
+  } catch (e) {
+    console.warn(`What's on copy not saved: ${e.message}`);
+  }
+}
 // /class/* and /gym/* are served this file (see firebase.json) until per-link previews exist.
 fs.writeFileSync(path.join(dist, 'web-shell.html'), template.replace('<!--seo-head-->', exploreHead()).replace('<!--app-html-->', ''));
-console.log('wrote shell.html, web-shell.html and /explore/');
+console.log('wrote shell.html, web-shell.html and explore-shell.html');
 
 const today = new Date().toISOString().slice(0, 10);
 const urls = [...Object.values(pages), { path: '/explore/' }].map((p) => `  <url>\n    <loc>${SITE_URL}${p.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>${p.path === '/' ? '1.0' : '0.8'}</priority>\n  </url>`);

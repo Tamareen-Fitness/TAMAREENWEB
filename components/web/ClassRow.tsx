@@ -27,6 +27,7 @@ const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | nu
             {c.durationMinutes ? `${c.durationMinutes} min` : ''}
             {level && (c.isEvent || c.durationMinutes) ? ' · ' : ''}
             {level && <span className="text-app-lime font-medium">{level}</span>}
+            {c.womenOnly && <>{c.isEvent || c.durationMinutes || level ? ' · ' : ''}<span className="text-app-lime font-medium">Ladies only</span></>}
           </div>
           {studioLine && <div className="text-[12px] text-[#A3A3A0] truncate mt-px">{studioLine}</div>}
           <div className="mt-2.5 flex flex-wrap items-center gap-2">

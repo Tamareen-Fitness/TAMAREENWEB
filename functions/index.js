@@ -12,6 +12,7 @@ import { liveSitemap, sitemapIndex } from './sitemap.mjs';
 import { typePlaceRoute, loadTypePlace } from './places.mjs';
 import { weeklyRoute, loadWeekly, weeklyPath } from './weekly.mjs';
 import { classSharePath, studioSharePath } from './routes.mjs';
+import { toPublicExplore, freshen, exploreBodyHtml, exploreDataScript } from './explore.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 const API_BASE = 'https://tamareen-backend-main-ba4d4212e3eb.herokuapp.com';
@@ -36,6 +37,69 @@ async function getHome() {
   if (!res.ok) throw new Error(`home ${res.status}`);
   homeCache = { html: await res.text(), at: Date.now() };
   return homeCache.html;
+}
+
+// What's on: the backend's home data, cut down to public fields (share/explore.mjs),
+// kept 60 s. If the backend fails or is slow, the last good list is served; on a fresh
+// start with the backend down, the copy saved when the site was built. Never an error.
+const EXPLORE_FRESH_MS = 60_000;
+let exploreCache = { list: null, at: 0 };
+let exploreFetch = null;
+async function fetchExplore() {
+  const res = await fetch(`${API_BASE}/home/main`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: '{}',
+    signal: AbortSignal.timeout(4000),
+  });
+  if (!res.ok) throw new Error(`home ${res.status}`);
+  const json = await res.json();
+  const data = json?.success?.data ?? json?.data;
+  if (!data) throw new Error('home: no data');
+  return toPublicExplore(data);
+}
+async function getExplore() {
+  if (exploreCache.list && Date.now() - exploreCache.at < EXPLORE_FRESH_MS) return freshen(exploreCache.list);
+  try {
+    exploreFetch ||= fetchExplore().finally(() => { exploreFetch = null; });
+    const list = await exploreFetch;
+    // An empty answer from a hiccup never replaces a good list.
+    const empty = !list.events.length && !list.classes.length && !list.studios.length;
+    if (!empty || !exploreCache.list) exploreCache = { list, at: Date.now() };
+  } catch {
+    if (!exploreCache.list) {
+      const saved = await fetch(`${SITE_URL}/explore-snapshot.json`, { signal: AbortSignal.timeout(3000) })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      // Try the backend again in about 10 s.
+      if (saved) exploreCache = { list: saved, at: Date.now() - EXPLORE_FRESH_MS + 10_000 };
+    }
+  }
+  return freshen(exploreCache.list || { events: [], classes: [], studios: [], updatedAt: null });
+}
+
+// The What's on page frame (head, fonts, app script), built with the site.
+let exploreShell = { html: '', at: 0 };
+async function getExploreShell() {
+  if (exploreShell.html && Date.now() - exploreShell.at < 60_000) return exploreShell.html;
+  const res = await fetch(`${SITE_URL}/explore-shell.html`, { signal: AbortSignal.timeout(4000) });
+  if (!res.ok) throw new Error(`explore shell ${res.status}`);
+  exploreShell = { html: await res.text(), at: Date.now() };
+  return exploreShell.html;
+}
+
+// Per-address limit on What's on (each server copy counts on its own). Normal visitors
+// never get near it; the CDN answers most requests before they arrive here anyway.
+const LIMIT_PER_MIN = 120;
+const hits = new Map();
+function overLimit(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim() || 'unknown';
+  const now = Date.now();
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.start > 60_000) hits.delete(k);
+  const h = hits.get(ip);
+  if (!h || now - h.start > 60_000) { hits.set(ip, { n: 1, start: now }); return false; }
+  h.n += 1;
+  return h.n > LIMIT_PER_MIN;
 }
 
 const OG_PATH = /^\/og\/(class|gym)\/([^/]+?)\.jpg$/;
@@ -85,6 +149,32 @@ export const sharedLink = onRequest(
         await sendPhoto(og[1], id, res);
       } catch {
         res.redirect(302, `${SITE_URL}/brand/og-image.png`);
+      }
+      return;
+    }
+
+    // What's on: public list as JSON, and the page with the list already in its HTML.
+    if (req.path === '/api/explore' || req.path === '/explore' || req.path === '/explore/') {
+      if (req.path === '/explore') { res.redirect(301, '/explore/'); return; }
+      if (overLimit(req)) {
+        res.set('Retry-After', '60');
+        res.set('Cache-Control', 'no-store');
+        res.status(429).send(req.path === '/api/explore' ? { error: 'Too many requests' } : 'Too many requests, please try again in a minute.');
+        return;
+      }
+      const list = await getExplore();
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=60');
+      if (req.path === '/api/explore') { res.status(200).json(list); return; }
+      try {
+        const shell = await getExploreShell();
+        const body = exploreBodyHtml(list);
+        const html = shell
+          .replace(/<div id="root">[\s\S]*?<\/main><\/div>/, `<div id="root">${body}</div>`)
+          .replace('</head>', `${exploreDataScript(list)}</head>`);
+        res.set('Content-Type', 'text/html; charset=utf-8');
+        res.status(200).send(html);
+      } catch {
+        res.redirect(302, '/web-shell.html');
       }
       return;
     }

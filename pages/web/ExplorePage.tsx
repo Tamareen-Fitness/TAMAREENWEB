@@ -1,32 +1,22 @@
 import React from 'react';
-import { getHome, isUpcoming, studioImage, ClassItem } from '../../config/api';
-import { WebShell, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
+import { getExplore, ExploreList } from '../../config/api';
+import { WebShell, useLoad, LoadingBlock, Photo } from '../../components/web/WebShell';
 import { GetTheAppCard } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
 
-/** What's on: upcoming events, a few classes and the studios — the app's home data for guests. */
+const EMPTY: ExploreList = { events: [], classes: [], studios: [], updatedAt: null };
+
+/**
+ * What's on: upcoming events, classes and studios. The list comes from the website's own
+ * server (public fields only, kept 60 s, last good copy if the backend is slow), so this
+ * page never shows an error: at worst a short "updating" note and the app links.
+ */
 const ExplorePage: React.FC = () => {
-  const res = useLoad(getHome, []);
+  const res = useLoad(getExplore, []);
 
   if (res.state === 'loading') return <WebShell><div className="px-6"><LoadingBlock /></div></WebShell>;
-  if (res.state !== 'ready') {
-    return <WebShell><MessageBlock title="Couldn't load classes" text="Please check your connection and try again." /></WebShell>;
-  }
-
-  const { upcomingEvents = [], gymsNearYou = [], recommendedClasses = [], randomClasses = [] } = res.data;
-  const byTime = (a: ClassItem, b: ClassItem) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
-  // Classes on home don't carry their studio; fill it in from the studio list.
-  const studios = new Map(gymsNearYou.map((s) => [s.uuid, s]));
-  const withHost = (c: ClassItem): ClassItem => {
-    const s = c.gymId ? studios.get(c.gymId) : undefined;
-    return c.host?.name || !s ? c : { ...c, host: { uuid: s.uuid, name: s.name, area: s.area } };
-  };
-  const events = upcomingEvents.filter(isUpcoming).sort(byTime).map(withHost);
-  const seen = new Set<string>();
-  const classes = [...recommendedClasses, ...randomClasses].map(withHost)
-    .filter((c) => isUpcoming(c) && !seen.has(c.uuid) && seen.add(c.uuid))
-    .sort(byTime)
-    .slice(0, 12);
+  const { events, classes, studios } = res.state === 'ready' ? res.data : EMPTY;
+  const nothing = !events.length && !classes.length && !studios.length;
 
   return (
     <WebShell>
@@ -50,16 +40,22 @@ const ExplorePage: React.FC = () => {
           </section>
         )}
 
-        {gymsNearYou.length > 0 && (
+        {nothing && (
+          <p className="mt-8 rounded-[18px] bg-app-card p-5 text-[15px] text-white/70">
+            The list is updating. Open the Tamareen app to see every class right now.
+          </p>
+        )}
+
+        {studios.length > 0 && (
           <section className="mt-10">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Studios</h2>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {gymsNearYou.map((s) => (
-                <a key={s.uuid} href={`/gym/${encodeURIComponent(s.uuid)}`} className="rounded-sheet overflow-hidden bg-app-card border border-white/[0.06] transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
-                  <Photo src={studioImage(s)} alt={s.name} className="w-full aspect-[4/3]" />
+              {studios.map((s) => (
+                <a key={s.uuid} href={s.slug ? `/${encodeURIComponent(s.slug)}` : `/gym/${encodeURIComponent(s.uuid)}`} className="rounded-sheet overflow-hidden bg-app-card border border-white/[0.06] transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
+                  <Photo src={s.cover || s.logo || null} alt={s.name} className="w-full aspect-[4/3]" />
                   <div className="p-4">
                     <div className="font-semibold text-lg truncate">{s.name}</div>
-                    {(s.area || s.location) && <div className="text-app-muted truncate">{s.area || s.location}</div>}
+                    {s.area && <div className="text-app-muted truncate">{s.area}</div>}
                   </div>
                 </a>
               ))}

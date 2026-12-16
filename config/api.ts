@@ -145,6 +145,18 @@ export interface HomeData {
 }
 export const getHome = () => post<HomeData>('/home/main', {});
 
+/** What's on, public fields only (share/explore.mjs), from the website's own server. */
+export interface PublicStudio { uuid: string; name: string; area?: string; slug?: string; logo?: string; cover?: string }
+export interface ExploreList { events: ClassItem[]; classes: ClassItem[]; studios: PublicStudio[]; updatedAt: string | null }
+declare global { interface Window { __EXPLORE__?: ExploreList } }
+export const getExplore = async (): Promise<ExploreList> => {
+  // The page arrives with the list already in it; ask again only if it doesn't.
+  if (typeof window !== 'undefined' && window.__EXPLORE__) return window.__EXPLORE__;
+  const res = await fetch('/api/explore', { headers: { accept: 'application/json' } });
+  if (!res.ok) throw new Error(`explore ${res.status}`);
+  return res.json();
+};
+
 // ---------- display helpers ----------
 
 const TZ = 'Asia/Beirut';
