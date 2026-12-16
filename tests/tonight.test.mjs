@@ -42,7 +42,7 @@ test('board: Beirut times, relative time, Ladies only tag, full Book label', () 
   assert.match(html, /class="when" data-start="\d+">In 2 h</);
   assert.match(html, />Abs &amp; Glutes<\/a><span class="tag">Ladies only<\/span>/);
   assert.match(html, /aria-label="Book Abs &amp; Glutes at Vélo Beirut, today 6:00 PM"/);
-  assert.match(html, /Vélo Beirut · Concorde/);
+  assert.match(html, /<a class="st" href="\/velo-beirut">Vélo Beirut<\/a> · Concorde/);
 });
 
 test('type tiles, dance story, new studio story, and empty state', () => {

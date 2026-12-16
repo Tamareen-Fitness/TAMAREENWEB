@@ -308,6 +308,8 @@ const classHref = (s) => classSharePath(s.uuid);
 const credits = (s) => (s.credits != null ? `${s.credits} ${s.credits === 1 ? 'credit' : 'credits'}` : '');
 /** "Abs & Glutes - Ladies Only" shows as "Abs & Glutes" next to its Ladies only tag. */
 const shown = (s) => (s.womenOnly ? s.name.replace(/\s*[-–—|(:]*\s*(ladies|women)[\s-]*only\)?\s*$/i, '').trim() || s.name : s.name);
+/** "Vélo Beirut · Concorde" with the studio name linking to its page. */
+const placeHtml = (st, ...more) => [st ? `<a class="st" href="${studioSharePath(st)}">${esc(st.name)}</a>` : '', ...[st?.area, ...more].filter(Boolean).map(esc)].filter(Boolean).join(' · ');
 const levelOf = (s) => (s.level ? s.level.charAt(0).toUpperCase() + s.level.slice(1) : '');
 const tagHtml = (s) => (s.womenOnly ? '<span class="tag">Ladies only</span>' : '');
 const timeParts = (ms) => {
@@ -365,7 +367,7 @@ function boardHtml(m) {
     const where = m.helpers.place(s);
     const label = `Book ${shown(s)}${m.helpers.studioOf(s) ? ` at ${m.helpers.studioOf(s).name}` : ''}, ${m.helpers.dayWords(dayKey(ms))} ${timeOf(ms)}`;
     return `<li class="dep"><time class="tm" datetime="${localIso(ms)}">${hm}<span class="ap">${ap}</span></time>
-<div class="dn"><a class="nm" href="${classHref(s)}">${esc(shown(s))}</a>${tagHtml(s)}${where ? `<div class="mt">${esc(where)}</div>` : ''}</div>
+<div class="dn"><a class="nm" href="${classHref(s)}">${esc(shown(s))}</a>${tagHtml(s)}${where ? `<div class="mt">${placeHtml(m.helpers.studioOf(s))}</div>` : ''}</div>
 <div class="when${soon ? ' soon' : ''}" data-start="${ms}">${rel}</div><div class="cr">${credits(s)}</div>
 <a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
   }).join('');
@@ -396,7 +398,7 @@ function miniHtml(s, m) {
   const day = m.helpers.dayWords(dayKey(ms));
   const dayShort = day === 'today' ? 'Today' : day === 'tomorrow' ? 'Tmrw' : day.split(' ')[0];
   const label = `Book ${shown(s)}${st ? ` at ${st.name}` : ''}, ${day} ${timeOf(ms)}`;
-  return `<li class="mini"><time class="mt2" datetime="${localIso(ms)}"><span>${esc(dayShort)}</span>${timeOf(ms)}</time><div class="mi"><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${meta ? `<div class="mt">${esc(meta)}</div>` : ''}</div>
+  return `<li class="mini"><time class="mt2" datetime="${localIso(ms)}"><span>${esc(dayShort)}</span>${timeOf(ms)}</time><div class="mi"><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${meta ? `<div class="mt">${placeHtml(st, levelOf(s))}</div>` : ''}</div>
 <div class="cr">${credits(s)}</div><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
 }
 
@@ -416,7 +418,7 @@ function rowHtml(s, m, hidden) {
   const st = m.helpers.studioOf(s);
   const where = m.helpers.place(s);
   const label = `Book ${shown(s)}${st ? ` at ${st.name}` : ''}, ${m.helpers.dayWords(dayKey(ms))} ${timeOf(ms)}`;
-  return `<tr${hidden ? ' class="extra" hidden' : ''}><td><time datetime="${localIso(ms)}">${timeOf(ms)}</time></td><td><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${where ? `<span class="sub2">${esc(where)}</span>` : ''}</td><td class="c-st">${esc(where)}</td><td class="c-lv">${esc(levelOf(s))}</td><td class="c-cr">${credits(s)}</td><td><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></td></tr>`;
+  return `<tr${hidden ? ' class="extra" hidden' : ''}><td><time datetime="${localIso(ms)}">${timeOf(ms)}</time></td><td><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${where ? `<span class="sub2">${placeHtml(st)}</span>` : ''}</td><td class="c-st">${placeHtml(st)}</td><td class="c-lv">${esc(levelOf(s))}</td><td class="c-cr">${credits(s)}</td><td><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></td></tr>`;
 }
 
 function allClassesHtml(m) {
@@ -513,6 +515,7 @@ h1{font-family:A;font-weight:400;font-size:clamp(64px,9vw,124px);line-height:.88
 .tm{font-family:A;font-size:46px;line-height:1;white-space:nowrap} .ap{font-family:O;font-size:14px;color:var(--mu);margin-left:4px;font-weight:600}
 .nm{font-size:17px;font-weight:600} a.nm{display:inline-flex;align-items:center;min-height:44px} a.nm:hover{text-decoration:underline;text-underline-offset:4px}
 .mt{font-size:15px;color:var(--mu);margin-top:2px}
+a.st{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ui);text-underline-offset:3px} a.st:hover{text-decoration-color:var(--tx)} td.c-st a.st{display:inline-flex;align-items:center;min-height:44px}
 .when{font-size:15px;color:var(--mu);text-align:right;white-space:nowrap} .when.soon{color:var(--li);font-weight:600}
 .cr{font-size:15px;font-weight:600;text-align:right;white-space:nowrap}
 .btn{min-height:44px;min-width:76px;padding:0 20px;border-radius:12px;background:#fff;color:#121212;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
