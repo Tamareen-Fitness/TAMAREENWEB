@@ -91,7 +91,8 @@ export const sharedLink = onRequest(
       try {
         const xml = req.path === '/sitemap.xml' ? sitemapIndex() : await liveSitemap(API_BASE);
         res.set('Content-Type', 'application/xml; charset=utf-8');
-        res.set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
+        // Kept 6 hours: schedules change slowly, and the server is asked at most 4 times a day.
+        res.set('Cache-Control', 'public, max-age=3600, s-maxage=21600');
         res.status(200).send(xml);
       } catch {
         res.redirect(302, '/sitemap-pages.xml');

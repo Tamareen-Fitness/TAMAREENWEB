@@ -1,5 +1,7 @@
-// Sitemaps for search engines: every live studio and upcoming class, read from the
-// same public data the app shows. Plain JS, used by the hosting function.
+// Sitemaps for search engines, the way big class marketplaces do it: only pages that
+// last. Every live studio, plus upcoming one-off events. Single dates of regular
+// classes aren't listed (they expire within days); they stay reachable from their
+// studio's page and from shared links. Plain JS, used by the hosting function.
 import { studioSharePath } from './routes.mjs';
 
 const SITE_URL = 'https://tamareen.app';
@@ -45,11 +47,11 @@ export function sitemapIndex() {
 `;
 }
 
-/** /sitemap-live.xml: studios (their main address) and upcoming classes. */
+/** /sitemap-live.xml: studios (their main address) and upcoming events. */
 export async function liveSitemap(apiBase) {
-  const [studios, classes] = await Promise.all([
+  const [studios, events] = await Promise.all([
     postAll(apiBase, '/gyms/list', { includeHostOnly: true }),
-    postAll(apiBase, '/classes/list', {}),
+    postAll(apiBase, '/classes/list', { eventsOnly: true }),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const now = Date.now();
@@ -58,9 +60,10 @@ export async function liveSitemap(apiBase) {
     if (!g?.uuid || g.inactive || g.deleted) continue;
     urls.set(`${SITE_URL}${studioSharePath(g)}`, { lastmod: today, priority: '0.8' });
   }
-  for (const c of classes) {
+  for (const c of events) {
     const start = new Date(c?.startTime || c?.start_time).getTime();
-    if (!c?.uuid || !(start > now) || c.deleted) continue;
+    // Double check: only real events, never a regular class date.
+    if (!c?.uuid || !(c.isEvent || c.is_event) || !(start > now) || c.deleted) continue;
     urls.set(`${SITE_URL}/class/${encodeURIComponent(c.uuid)}`, { lastmod: today, priority: '0.6' });
   }
   const body = [...urls].map(([loc, u]) => `  <url><loc>${esc(loc)}</loc><lastmod>${u.lastmod}</lastmod><priority>${u.priority}</priority></url>`).join('\n');
