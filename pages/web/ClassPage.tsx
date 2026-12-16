@@ -9,7 +9,7 @@ import {
 } from '../../config/api';
 import { classSharePath } from '../../share/routes.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
-import { BookBar } from '../../components/web/GetTheApp';
+import { BookBar, SideFact } from '../../components/web/GetTheApp';
 import { TimeChip, ChipRow } from '../../components/web/Chips';
 import ClassRow from '../../components/web/ClassRow';
 import { amenityNames } from './StudioPage';
@@ -94,7 +94,14 @@ const ClassView: React.FC<{
       secondary={freeCancelLabel(c.startTime, graceHours) || `${formatShortDay(c.startTime)} · ${formatTime(c.startTime)}`}
       state={details.isFull ? 'full' : 'open'}
       sheetTitle={`Book ${name}`}
-    />
+    >
+      <SideFact label="When">{formatShortDay(c.startTime)} · {formatTime(c.startTime)}</SideFact>
+      {studioName && <SideFact label={hosted ? 'Hosted by' : 'Studio'}><a href={studioHref} className="hover:text-app-lime">{studioName}</a></SideFact>}
+      {c.durationMinutes ? <SideFact label="Length">{c.durationMinutes} min</SideFact> : null}
+      {level && <SideFact label="Level">{level}</SideFact>}
+      {!details.isFull && seatsLeft > 0 && <SideFact label="Spots left">{seatsLeft}</SideFact>}
+      {details.isFull && <SideFact label="Spots">Full · waitlist in the app</SideFact>}
+    </BookBar>
   ) : undefined;
 
   return (

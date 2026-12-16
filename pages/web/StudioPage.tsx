@@ -5,11 +5,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   getStudio, getStudioBySlug, listStudioClasses, getAmenities, getSimilarStudios, studioImage, photoList, openLabel,
-  dayKey, isUpcoming, longDay, Studio, ClassItem, Amenity,
+  dayKey, isUpcoming, longDay, whenChip, Studio, ClassItem, Amenity,
 } from '../../config/api';
 import { studioSharePath } from '../../share/routes.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
-import { AppSheet } from '../../components/web/GetTheApp';
+import { AppSheet, SideFact, SideStoreLinks } from '../../components/web/GetTheApp';
 import ClassRow from '../../components/web/ClassRow';
 import {
   PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
@@ -76,6 +76,11 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
   const names = amenityNames(studio, amenities);
   const others = similar.filter((s) => s.uuid !== studio.uuid);
   const hasMap = studio.latitude != null && studio.longitude != null;
+  // Computers: the side box shows what's next and how busy the week is.
+  const soon = classes.filter(isUpcoming).sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+  const next = soon[0];
+  const weekEnd = Date.now() + 7 * 24 * 3600 * 1000;
+  const thisWeek = soon.filter((x) => new Date(x.startTime).getTime() < weekEnd).length;
 
   return (
     <WebShell header={false} bar={<FixedBar>
@@ -85,6 +90,16 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
             <div className="mt-1 text-[14px] text-white/[0.62]">See this week's times. Book in the Tamareen app with credits that work at every studio.</div>
           </div>
           <BarButton onClick={openSchedule}>View schedule</BarButton>
+          <div className="hidden lg:block mt-5">
+            {next && (
+              <SideFact label="Next class">
+                {next.name || 'Class'}<span className="block text-[13px] font-normal text-white/55">{whenChip(next.startTime)}</span>
+              </SideFact>
+            )}
+            {thisWeek > 0 && <SideFact label="Next 7 days">{thisWeek} {thisWeek === 1 ? 'class' : 'classes'}</SideFact>}
+            {studio.area && <SideFact label="Area">{studio.area}</SideFact>}
+            <div className="mt-2"><SideStoreLinks /></div>
+          </div>
         </FixedBar>}>
       <PhotoHeader
         photos={photoList(studio.images, studioImage(studio))}

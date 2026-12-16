@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import Logo from '../Logo';
 import StoreBadges from '../StoreBadges';
-import { detectStore } from '../../config/links';
+import { detectStore, APP_STORE_URL, PLAY_STORE_URL } from '../../config/links';
 import { BookButton, BookState, rectButton } from './BookButton';
 
 /** Opens the same screen in the installed app via the tamareen:// scheme. */
@@ -47,6 +47,25 @@ export const AppSheet: React.FC<{ path: string; title: string; onClose: () => vo
  * The app's class bottom bar (Screens/ClassDetails bookBar): credits with low spots in red,
  * a grey line under it, and the white Book pill. Booking itself happens in the app.
  */
+/** Computers only: small store links at the bottom of the side box. */
+export const SideStoreLinks: React.FC = () => (
+  <div className="hidden lg:block border-t border-white/[0.08] pt-5">
+    <p className="mb-3 text-[13px] text-white/55">Booking happens in the free Tamareen app</p>
+    <div className="grid grid-cols-2 gap-2">
+      <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-xl border border-white/15 bg-black text-[14px] font-semibold text-white transition-colors hover:border-app-lime">App Store</a>
+      <a href={PLAY_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex h-11 items-center justify-center rounded-xl border border-white/15 bg-black text-[14px] font-semibold text-white transition-colors hover:border-app-lime">Google Play</a>
+    </div>
+  </div>
+);
+
+/** A fact line in the side box: label on the left, value on the right. */
+export const SideFact: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <div className="flex items-baseline justify-between gap-4 border-t border-white/[0.08] py-3 text-[15px]">
+    <span className="text-white/55">{label}</span>
+    <span className="text-right font-medium text-white">{children}</span>
+  </div>
+);
+
 export const BookBar: React.FC<{
   path: string;
   primary: string;
@@ -55,7 +74,9 @@ export const BookBar: React.FC<{
   state?: BookState;
   label?: string;
   sheetTitle?: string;
-}> = ({ path, primary, spots, secondary, state = 'open', label, sheetTitle = 'Book in the app' }) => {
+  /** Computers only: extra facts shown in the side box under the button. */
+  children?: React.ReactNode;
+}> = ({ path, primary, spots, secondary, state = 'open', label, sheetTitle = 'Book in the app', children }) => {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -63,12 +84,14 @@ export const BookBar: React.FC<{
         <div className="max-w-2xl mx-auto px-5 py-3.5 flex items-center gap-3.5 lg:p-6 lg:flex-col lg:items-stretch lg:gap-5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="text-white text-[20px] font-semibold leading-tight truncate">{primary}</span>
+              <span className="text-white text-[20px] font-semibold leading-tight truncate lg:text-[26px]">{primary}</span>
               {spots && <span className="text-[#FF8F90] text-[14px] font-medium whitespace-nowrap">{spots}</span>}
             </div>
             {secondary && <div className="text-white/[0.62] text-[14px] mt-[3px] truncate">{secondary}</div>}
           </div>
           <BookButton size="bar" state={state} label={label} onClick={() => setOpen(true)} />
+          {children && <div className="hidden lg:block">{children}</div>}
+          <SideStoreLinks />
         </div>
       </div>
       {open && <AppSheet path={path} title={sheetTitle} onClose={() => setOpen(false)} />}

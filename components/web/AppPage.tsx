@@ -31,12 +31,31 @@ export const PhotoHeader: React.FC<{
   const strip = useRef<HTMLDivElement>(null);
   // The app: studio header 260pt, class header 300pt tall, on a 375pt-wide phone.
   const aspect = ratio === 'studio' ? 'aspect-[375/260]' : 'aspect-[375/300]';
+  // Computers: one big photo and up to 4 small ones beside it, like Airbnb.
+  const collage = shown.slice(0, 5);
+  const desktop = collage.length >= 3 ? (
+    <div className="absolute inset-0 hidden lg:grid grid-cols-4 grid-rows-2 gap-2">
+      {collage.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? alt : ''}
+          onError={() => setBroken((b) => [...b, src])}
+          className={`h-full w-full object-cover ${i === 0 ? 'col-span-2 row-span-2' : ''} ${
+            collage.length === 3 && i > 0 ? 'col-span-2' : ''
+          } ${collage.length === 4 && i === 3 ? 'col-span-2' : ''}`}
+          loading={i === 0 ? 'eager' : 'lazy'}
+        />
+      ))}
+    </div>
+  ) : null;
   return (
-    <div className={`relative ${aspect} lg:aspect-[16/9] w-full overflow-hidden bg-[#2a2a2a] lg:rounded-[28px]`}>
+    <div className={`relative ${aspect} ${desktop ? 'lg:aspect-auto lg:h-[440px]' : 'lg:aspect-[16/9]'} w-full overflow-hidden bg-[#2a2a2a] lg:rounded-[28px]`}>
+      {desktop}
       {shown.length > 0 ? (
         <div
           ref={strip}
-          className="absolute inset-0 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={`absolute inset-0 flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${desktop ? 'lg:hidden' : ''}`}
           onScroll={(e) => {
             const el = e.currentTarget;
             setIndex(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
@@ -59,7 +78,7 @@ export const PhotoHeader: React.FC<{
         </div>
       )}
       {shown.length > 1 && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-[54px] flex justify-center gap-1.5">
+        <div className={`pointer-events-none absolute inset-x-0 bottom-[54px] flex justify-center gap-1.5 lg:bottom-5 ${desktop ? 'lg:hidden' : ''}`}>
           {shown.map((src, i) => (
             <span key={src} className={`h-1.5 rounded-full transition-all ${i === index ? 'w-[18px] bg-white' : 'w-1.5 bg-white/50'}`} />
           ))}
@@ -110,7 +129,7 @@ const ShareButton: React.FC<{ title: string; path?: string }> = ({ title, path }
 
 /** The page that slides over the photo's lower edge, both top corners round (40). */
 export const PageSheet: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px] lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-8">{children}</div>
+  <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px] lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-9 lg:[&_p]:text-[17px] lg:[&_p]:leading-7">{children}</div>
 );
 
 export const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -119,11 +138,11 @@ export const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children })
 
 /** Grey line under the title: "Achrafieh · Open", "Test Studio A · Achrafieh". */
 export const PlaceLine: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="mt-1.5 text-[16px] text-white/[0.62]">{children}</p>
+  <p className="mt-1.5 text-[16px] text-white/[0.62] lg:mt-2 lg:!text-[19px]">{children}</p>
 );
 
 export const SectionLabel: React.FC<{ children: React.ReactNode; first?: boolean }> = ({ children }) => (
-  <h2 className="mb-2 mt-[26px] text-[14px] font-normal text-white/55">{children}</h2>
+  <h2 className="mb-2 mt-[26px] text-[14px] font-normal text-white/55 lg:mb-4 lg:mt-12 lg:border-t lg:border-white/[0.08] lg:pt-10 lg:text-[22px] lg:font-semibold lg:text-white">{children}</h2>
 );
 
 /** Paragraph cut at 5 lines with "Read more", like the app's About. */
@@ -147,12 +166,38 @@ export const ReadMore: React.FC<{ text: string }> = ({ text }) => {
 
 const mapsUrl = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
-/** OpenStreetMap's free embed (Google's needs a paid key), around the pin. */
-const osmEmbed = (lat: number, lng: number) => {
-  const dLat = 0.0035;
-  const dLng = 0.006;
-  const bbox = [lng - dLng, lat - dLat, lng + dLng, lat + dLat].map((n) => n.toFixed(5)).join(',');
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lng}`;
+/**
+ * OpenStreetMap map pictures (Google's need a paid key) laid around the pin: plain
+ * images, so the map shows in every browser, darkened to match the page.
+ */
+const MAP_ZOOM = 15;
+const OsmTiles: React.FC<{ lat: number; lng: number }> = ({ lat, lng }) => {
+  const n = 2 ** MAP_ZOOM;
+  const x = ((lng + 180) / 360) * n;
+  const r = (lat * Math.PI) / 180;
+  const y = ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n;
+  const cx = Math.floor(x);
+  const cy = Math.floor(y);
+  const ox = (x - cx) * 256;
+  const oy = (y - cy) * 256;
+  const tiles: { dx: number; dy: number }[] = [];
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 2; dx++) tiles.push({ dx, dy });
+  return (
+    <div className="absolute inset-0 [filter:invert(92%)_hue-rotate(180deg)_brightness(0.95)_contrast(0.9)]" aria-hidden="true">
+      {tiles.map(({ dx, dy }) => (
+        <img
+          key={`${dx},${dy}`}
+          src={`https://tile.openstreetmap.org/${MAP_ZOOM}/${(cx + dx + n) % n}/${cy + dy}.png`}
+          alt=""
+          width={256}
+          height={256}
+          loading="lazy"
+          className="absolute max-w-none"
+          style={{ left: `calc(50% + ${dx * 256 - ox}px)`, top: `calc(50% + ${dy * 256 - oy}px)` }}
+        />
+      ))}
+    </div>
+  );
 };
 
 /** Map with the area and a Directions button under it (tap anywhere for Google Maps). */
@@ -160,15 +205,9 @@ export const MapCard: React.FC<{ lat: number; lng: number; area: string; classNa
   const href = mapsUrl(lat, lng);
   return (
     <div className={`overflow-hidden rounded-[18px] bg-white/[0.06] ${className}`}>
-      <a href={href} target="_blank" rel="noopener noreferrer" aria-label="Open directions" className="relative block h-[150px] overflow-hidden">
-        <iframe
-          title={`Map of ${area}`}
-          src={osmEmbed(lat, lng)}
-          className="pointer-events-none absolute inset-x-0 -top-[60px] h-[270px] w-full border-0 [filter:invert(92%)_hue-rotate(180deg)_brightness(0.95)_contrast(0.9)]"
-          loading="lazy"
-          tabIndex={-1}
-          aria-hidden="true"
-        />
+      <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`Map of ${area}: open directions`} className="relative block h-[150px] overflow-hidden lg:h-[260px]">
+        <OsmTiles lat={lat} lng={lng} />
+        <span className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[#1c1c1c] bg-app-lime shadow-[0_0_0_6px_rgba(171,226,37,0.25)]" />
         <span className="absolute bottom-1 right-2 text-[10px] text-white/50">© OpenStreetMap</span>
       </a>
       <div className="flex items-center justify-between gap-3 px-4 py-3">
