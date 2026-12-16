@@ -32,7 +32,7 @@ export const PhotoHeader: React.FC<{
   // The app: studio header 260pt, class header 300pt tall, on a 375pt-wide phone.
   const aspect = ratio === 'studio' ? 'aspect-[375/260]' : 'aspect-[375/300]';
   return (
-    <div className={`relative ${aspect} w-full overflow-hidden bg-[#2a2a2a]`}>
+    <div className={`relative ${aspect} lg:aspect-[16/9] w-full overflow-hidden bg-[#2a2a2a] lg:rounded-[28px]`}>
       {shown.length > 0 ? (
         <div
           ref={strip}
@@ -110,11 +110,11 @@ const ShareButton: React.FC<{ title: string; path?: string }> = ({ title, path }
 
 /** The page that slides over the photo's lower edge, both top corners round (40). */
 export const PageSheet: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px]">{children}</div>
+  <div className="relative z-10 -mt-10 rounded-t-[40px] bg-app-bg px-5 pt-[26px] lg:mt-0 lg:rounded-none lg:bg-transparent lg:px-0 lg:pt-8">{children}</div>
 );
 
 export const PageTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h1 className="text-[27px] font-semibold leading-[33px] text-white">{children}</h1>
+  <h1 className="text-[27px] font-semibold leading-[33px] text-white lg:text-[40px] lg:leading-[46px]">{children}</h1>
 );
 
 /** Grey line under the title: "Achrafieh · Open", "Test Studio A · Achrafieh". */
@@ -246,7 +246,7 @@ export const ListRow: React.FC<{ href: string; image?: string | null; title: str
 
 /** Cards that scroll sideways from edge to edge (Similar studios / classes). */
 export const SideScroll: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{children}</div>
+  <div className="-mx-5 mt-3 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">{children}</div>
 );
 
 /** The app's compact studio card: photo, name, "Area · ● Open". */
@@ -286,8 +286,8 @@ export const ReportLine: React.FC = () => (
 
 /** The app's bottom bar: surface colour, both top corners round (34). */
 export const FixedBar: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="fixed inset-x-0 bottom-0 z-[80] rounded-t-[34px] bg-app-card pb-[env(safe-area-inset-bottom)] font-outfit">
-    <div className="mx-auto max-w-2xl px-5 py-3.5">{children}</div>
+  <div className="fixed inset-x-0 bottom-0 z-[80] rounded-t-[34px] bg-app-card pb-[env(safe-area-inset-bottom)] font-outfit lg:static lg:rounded-[28px] lg:border lg:border-white/[0.08] lg:pb-0">
+    <div className="mx-auto max-w-2xl px-5 py-3.5 lg:p-6">{children}</div>
   </div>
 );
 

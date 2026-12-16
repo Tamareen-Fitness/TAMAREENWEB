@@ -20,27 +20,36 @@ const useOutfitFont = () => {
 /**
  * Frame for the public web pages, styled like the app: charcoal background, Outfit,
  * no site header over full-bleed photos. `bar` is the sticky bottom bar.
+ * On computers (lg and up) the page widens: the site header always shows, the content
+ * sits on the left and the bar becomes a box that stays beside it on the right.
  */
 export const WebShell: React.FC<{ children: React.ReactNode; bar?: React.ReactNode; header?: boolean }> = ({ children, bar, header = true }) => {
   useOutfitFont();
   return (
     <div className="min-h-screen bg-app-bg font-outfit text-white selection:bg-app-lime/30">
-      {header && (
-        <header className="sticky top-0 z-[70] bg-app-bg/95 backdrop-blur-xl">
-          <div className="max-w-2xl mx-auto px-6 h-14 flex items-center justify-between">
-            <a href="/" aria-label="Tamareen home"><Logo className="h-5 w-auto" /></a>
+      <header className={`sticky top-0 z-[70] bg-app-bg/95 backdrop-blur-xl ${header ? '' : 'hidden lg:block'}`}>
+        <div className="max-w-2xl lg:max-w-6xl mx-auto px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between">
+          <a href="/" aria-label="Tamareen home"><Logo className="h-5 w-auto" /></a>
+          <nav className="flex items-center gap-6">
             <a href="/explore/" className="text-sm text-white/60 hover:text-white font-medium transition-colors">Explore</a>
-          </div>
-        </header>
-      )}
-      <main className="max-w-2xl mx-auto pb-10">{children}</main>
-      <footer className="max-w-2xl mx-auto px-6 pb-36 text-sm text-app-grey flex flex-wrap gap-x-5 gap-y-2">
+            <a href="/partners/" className="hidden lg:inline text-sm text-white/60 hover:text-white font-medium transition-colors">For studios</a>
+          </nav>
+        </div>
+      </header>
+      <main
+        className={`max-w-2xl mx-auto pb-10 lg:max-w-6xl lg:px-8 ${
+          bar ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-12 lg:pt-6' : ''
+        }`}
+      >
+        <div className="min-w-0">{children}</div>
+        {bar && <aside className="lg:sticky lg:top-24 lg:self-start">{bar}</aside>}
+      </main>
+      <footer className="max-w-2xl lg:max-w-6xl mx-auto px-6 lg:px-8 pb-36 lg:pb-12 text-sm text-app-grey flex flex-wrap gap-x-5 gap-y-2">
         <a href="/" className="hover:text-white">Tamareen</a>
         <a href="/partners/" className="hover:text-white">For studios</a>
         <a href="/support/" className="hover:text-white">Support</a>
         <a href="/privacy-policy/" className="hover:text-white">Privacy</a>
       </footer>
-      {bar}
     </div>
   );
 };

@@ -59,8 +59,8 @@ export const BookBar: React.FC<{
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="fixed bottom-0 inset-x-0 z-[80] bg-[#242424] border-t border-white/[0.08] rounded-tl-[34px] pb-[env(safe-area-inset-bottom)] font-outfit">
-        <div className="max-w-2xl mx-auto px-5 py-3.5 flex items-center gap-3.5">
+      <div className="fixed bottom-0 inset-x-0 z-[80] bg-[#242424] border-t border-white/[0.08] rounded-tl-[34px] pb-[env(safe-area-inset-bottom)] font-outfit lg:static lg:rounded-[28px] lg:border lg:pb-0">
+        <div className="max-w-2xl mx-auto px-5 py-3.5 flex items-center gap-3.5 lg:p-6 lg:flex-col lg:items-stretch lg:gap-5">
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="text-white text-[20px] font-semibold leading-tight truncate">{primary}</span>

@@ -38,21 +38,21 @@ const ExplorePage: React.FC = () => {
         {events.length > 0 && (
           <section className="mt-8">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Upcoming events</h2>
-            <div className="space-y-4">{events.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
+            <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">{events.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
           </section>
         )}
 
         {classes.length > 0 && (
           <section className="mt-10">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Classes</h2>
-            <div className="space-y-4">{classes.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
+            <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">{classes.map((c) => <ClassRow key={c.uuid} c={c} showDay />)}</div>
           </section>
         )}
 
         {gymsNearYou.length > 0 && (
           <section className="mt-10">
             <h2 className="text-[26px] font-bold tracking-tight mb-4">Studios</h2>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {gymsNearYou.map((s) => (
                 <a key={s.uuid} href={`/gym/${encodeURIComponent(s.uuid)}`} className="rounded-sheet overflow-hidden bg-app-card border border-white/[0.06] transition-all hover:border-app-lime/30 hover:-translate-y-0.5">
                   <Photo src={studioImage(s)} alt={s.name} className="w-full aspect-[4/3]" />

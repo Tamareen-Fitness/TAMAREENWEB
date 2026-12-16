@@ -44,7 +44,7 @@ export const DayChip: React.FC<{ label: string; selected?: boolean; onClick?: ()
 
 /** Horizontal chip row that scrolls edge to edge, like the app's. */
 export const ChipRow: React.FC<{ children: React.ReactNode; role?: string; className?: string }> = ({ children, role, className = '' }) => (
-  <div role={role} className={`flex gap-2 overflow-x-auto -mx-6 px-6 [scrollbar-width:none] ${className}`}>{children}</div>
+  <div role={role} className={`flex gap-2 overflow-x-auto -mx-6 px-6 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:!mx-0 lg:!px-0 ${className}`}>{children}</div>
 );
 
 export { LIME };

@@ -78,7 +78,14 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
   const hasMap = studio.latitude != null && studio.longitude != null;
 
   return (
-    <WebShell header={false} bar={<FixedBar><BarButton onClick={openSchedule}>View schedule</BarButton></FixedBar>}>
+    <WebShell header={false} bar={<FixedBar>
+          {/* Computers only: the box beside the page says what the button is for. */}
+          <div className="hidden lg:block mb-5">
+            <div className="text-[20px] font-semibold leading-tight">Classes at {studio.name}</div>
+            <div className="mt-1 text-[14px] text-white/[0.62]">See this week's times. Book in the Tamareen app with credits that work at every studio.</div>
+          </div>
+          <BarButton onClick={openSchedule}>View schedule</BarButton>
+        </FixedBar>}>
       <PhotoHeader
         photos={photoList(studio.images, studioImage(studio))}
         alt={studio.name}
