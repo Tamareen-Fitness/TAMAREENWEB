@@ -234,25 +234,33 @@ export function buildTonight(data, now = Date.now(), query = {}) {
 
   // Stories (rules, v1). Hidden when they have no sessions.
   const stories = [];
-  const danceId = (data?.types || []).find((t) => /^dance$/i.test(t.name))?.id;
-  if (danceId) {
+  // "{Type} this weekend": the class type with the most classes on the coming Saturday and
+  // Sunday (ties: more classes over the whole week, then name). Changes as the schedule does.
+  {
     const dow = new Date(noonOf(todayKey)).getUTCDay(); // 0 Sun … 6 Sat
     const sat = dow === 0 ? null : addDays(todayKey, (6 - dow + 7) % 7);
     const sun = dow === 0 ? todayKey : addDays(sat, 1);
     const days = new Set([sat, sun].filter(Boolean));
-    const list = sessions.filter((s) => s.types.includes(danceId) && days.has(dayKey(Date.parse(s.startTime))));
-    if (list.length) {
+    const weekend = sessions.filter((s) => days.has(dayKey(Date.parse(s.startTime))));
+    const byType = new Map();
+    for (const s of weekend) for (const id of new Set(s.types)) if (typeName.has(id)) byType.set(id, (byType.get(id) || 0) + 1);
+    const weekCountOf = (id) => week.filter((s) => s.types.includes(id)).length;
+    const [topId] = [...byType.entries()]
+      .sort((x, y) => y[1] - x[1] || weekCountOf(y[0]) - weekCountOf(x[0]) || String(typeName.get(x[0])).localeCompare(String(typeName.get(y[0]))))[0] || [];
+    if (topId) {
+      const label = shortType(typeName.get(topId));
+      const list = weekend.filter((s) => s.types.includes(topId));
       const picks = list.slice(0, 3);
       const onDays = [...new Set(list.map((s) => dayKey(Date.parse(s.startTime))))].map((k) => F.weekday.format(new Date(noonOf(k))));
       const count = list.length === 1 ? 'One class' : list.length <= 3 ? `${['', '', 'Two', 'Three'][list.length]} ways to move` : `${list.length} ways to move`;
       const withPhoto = list.find((s) => s.imageUrl) || list.find((s) => studioOf(s)?.cover);
       stories.push({
-        eyebrow: 'Story',
-        titleLines: ['Dance', 'this weekend.'],
+        eyebrow: 'Busiest this weekend',
+        titleLines: [label, 'this weekend.'],
         line: `${count} on ${onDays.join(' and ')}.`,
         photo: withPhoto ? { url: withPhoto.imageUrl || studioOf(withPhoto).cover, owner: withPhoto.imageUrl ? `c:${withPhoto.uuid}` : `g:${withPhoto.gymId}` } : null,
         sessions: picks,
-        more: { href: `/explore/?type=${slugify('Dance')}#all`, label: 'See all dance classes' },
+        more: { href: `/explore/?type=${slugify(label)}#all`, label: `See all ${label.toLowerCase()} classes` },
       });
     }
   }
@@ -416,7 +424,7 @@ function storiesHtml(m) {
     return `<article class="story${i % 2 ? ' flip' : ''}" aria-labelledby="story${i}"><div class="sp2"${bg(photo)}><div class="si"><p class="eb">${esc(st.eyebrow)}</p><h3 id="story${i}">${st.titleLines.map(esc).join('<br>')}</h3><p class="sl1">${esc(st.line)}</p></div></div>
 <div class="sl"><ul>${st.sessions.map((s) => miniHtml(s, m)).join('')}</ul><a class="more" href="${esc(st.more.href)}">${esc(st.more.label)}</a></div></article>`;
   }).join('');
-  return `<section aria-labelledby="week"><div class="sec"><h2 id="week">This week</h2><p>Picked by Tamareen</p></div>${arts}</section>`;
+  return `<section aria-labelledby="week"><div class="sec"><h2 id="week">This week</h2><p>From this week\u2019s schedule</p></div>${arts}</section>`;
 }
 
 const SHOW_ROWS = 6;

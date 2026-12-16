@@ -70,3 +70,21 @@ test('studios row: studios with classes this week, linked, with counts', () => {
   assert.match(html, /<h2 id="studios">Studios<\/h2><p>1 with classes this week<\/p>/);
   assert.match(html, /<a class="stc" href="\/velo-beirut">.*<span class="stn">Vélo Beirut<\/span><span class="sta">Concorde · 2 classes<\/span>/);
 });
+
+test('weekend story uses the busiest class type that weekend', () => {
+  const two = {
+    ...raw,
+    classes: [
+      ...raw.classes,
+      { uuid: 'y1', name: 'Sat Yoga', startTime: at(9, 2), credits: 20, gymId: 'g1', categories: ['t-yoga'] },
+      { uuid: 'y2', name: 'Sun Yoga', startTime: at(9, 3), credits: 20, gymId: 'g1', categories: ['t-yoga'] },
+    ],
+    interests: [...raw.interests, { id: 't-yoga', name: 'Yoga' }],
+  };
+  const m = buildTonight(toTonightData(two), NOW, {});
+  assert.equal(m.stories[0].titleLines.join(' '), 'Yoga this weekend.');
+  assert.equal(m.stories[0].line, 'Two ways to move on Saturday and Sunday.');
+  assert.match(m.stories[0].more.href, /type=yoga/);
+  // Only dance at the weekend -> dance.
+  assert.equal(buildTonight(toTonightData(raw), NOW, {}).stories[0].titleLines.join(' '), 'Dance this weekend.');
+});
