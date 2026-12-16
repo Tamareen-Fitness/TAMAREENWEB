@@ -179,7 +179,7 @@ const GoogleMap: React.FC<{ lat: number; lng: number; area: string }> = ({ lat, 
     title={`Map of ${area}`}
     src={`https://www.google.com/maps/embed/v1/view?key=${encodeURIComponent(GOOGLE_EMBED_KEY)}&center=${lat},${lng}&zoom=16&language=en&region=LB`}
     className="pointer-events-none absolute inset-0 h-full w-full border-0"
-    loading="lazy"
+    loading="eager"
     referrerPolicy="strict-origin-when-cross-origin"
     tabIndex={-1}
   />
