@@ -141,7 +141,7 @@ test('store buttons are counted and tagged per spot', async () => {
   assert.doesNotMatch(html, /href="https:\/\/(apps\.apple|play\.google)/);
   const a = storeDestination('android', 'explore-header');
   assert.equal(a.url, 'https://play.google.com/store/apps/details?id=app.tamareen.tamareen&referrer=utm_source%3Dtamareen.app%26utm_medium%3Dexplore%26utm_campaign%3Dexplore-header');
-  assert.match(storeDestination('ios', 'explore-yourmove').url, /^https:\/\/apps\.apple\.com\/lb\/app\/tamareen-fitness\/id6760870297\?ct=explore-yourmove&mt=8$/);
+  assert.match(storeDestination('ios', 'explore-yourmove').url, /^https:\/\/apps\.apple\.com\/lb\/app\/tamareen-fitness\/id6760870297\?pt=129838146&ct=explore-yourmove&mt=8$/);
   assert.equal(storeDestination('ios', '<script>').spot, 'other');
   assert.equal(storeDestination('windows', 'x'), null);
   assert.ok(looksLikeBot('Googlebot/2.1') && looksLikeBot('') && !looksLikeBot('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)'));

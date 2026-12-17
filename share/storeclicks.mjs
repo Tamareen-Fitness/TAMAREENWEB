@@ -5,7 +5,7 @@
 export const APP_STORE_URL = 'https://apps.apple.com/lb/app/tamareen-fitness/id6760870297';
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=app.tamareen.tamareen';
 /** App Store Connect "provider token" (Analytics > Campaigns > Generate link). Empty = ct only. */
-export const APPLE_PROVIDER_TOKEN = '';
+export const APPLE_PROVIDER_TOKEN = '129838146';
 
 /** Where on the page the tap came from. Anything else is logged as "other". */
 export const STORE_SPOTS = new Set(['explore-header', 'explore-yourmove', 'explore-empty']);
