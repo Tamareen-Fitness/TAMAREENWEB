@@ -2,16 +2,15 @@
 // photos, name, "Area · Open", About, Location, At the studio, Similar studios,
 // and a "View schedule" bar that opens the app's schedule screen (Screens/GymSchedule).
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import {
   getStudio, getStudioBySlug, listStudioClasses, getAmenities, getSimilarStudios, studioImage, photoList, openLabel,
-  dayKey, isUpcoming, longDay, whenChip, Studio, ClassItem, Amenity,
+  dayKey, isUpcoming, longDay, whenChip, formatTime, creditsLabel, levelLabel, classTitle, Studio, ClassItem, Amenity,
 } from '../../config/api';
 import { studioSharePath } from '../../share/routes.mjs';
 import { weeklyPath } from '../../share/weekly.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
 import { AppSheet, SideFact, SideStoreLinks } from '../../components/web/GetTheApp';
-import ClassRow from '../../components/web/ClassRow';
 import {
   PhotoHeader, PageSheet, PageTitle, Eyebrow, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
   sortAmenities, SideScroll, StudioCard, ReportLine, FixedBar, BarButton,
@@ -164,17 +163,15 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
   );
 };
 
-const DAY_LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const TZ = 'Asia/Beirut';
 /** Midday in Beirut on a "YYYY-MM-DD" day, so adding days never slips across midnight. */
 const atNoon = (key: string) => new Date(`${key}T12:00:00+02:00`);
 const addDays = (key: string, n: number) => dayKey(new Date(atNoon(key).getTime() + n * 86400000).toISOString());
-const weekday = (key: string) => atNoon(key).getUTCDay();
 
 /**
- * The app's studio schedule screen: back button and studio name, a week of days
- * (lime circle on the chosen day, a dot under days with classes), the chosen
- * day as "Wednesday, Dec 16", and that day's classes.
+ * The studio's schedule, in What's on's look: same header, Anton title, day buttons
+ * (today + 13 days, with how many classes each), and that day's classes as rows
+ * with a white Book that opens "Book in the app".
  */
 const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () => void }> = ({ studio, classes, onBack }) => {
   const today = dayKey(new Date().toISOString());
@@ -182,77 +179,110 @@ const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () 
     () => classes.filter(isUpcoming).sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()),
     [classes],
   );
-  const daysWithClasses = useMemo(() => new Set(upcoming.map((c) => dayKey(c.startTime))), [upcoming]);
+  const countByDay = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const c of upcoming) m.set(dayKey(c.startTime), (m.get(dayKey(c.startTime)) || 0) + 1);
+    return m;
+  }, [upcoming]);
+  // Day buttons: today and the next 13 days, like What's on's day chips.
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
   const [selected, setSelected] = useState(() => (upcoming[0] ? dayKey(upcoming[0].startTime) : today));
   const [booking, setBooking] = useState<ClassItem | null>(null);
-  const weekStart = addDays(selected, -weekday(selected));
-  const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
-  const month = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'long', year: 'numeric' }).format(atNoon(selected));
   const items = upcoming.filter((c) => dayKey(c.startTime) === selected);
-  const studioLine = dots(studio.name, studio.area);
-  const prevWeek = addDays(selected, -7) < today ? today : addDays(selected, -7);
+  const dayName = (k: string) => (k === today ? 'Today' : k === addDays(today, 1) ? 'Tomorrow'
+    : new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'short', day: 'numeric' }).format(atNoon(k)));
+  const nextDay = days.find((k) => k > selected && countByDay.get(k));
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
   return (
-    <div className="min-h-screen bg-app-bg font-outfit text-white">
-      <div className="mx-auto max-w-2xl">
-        <div className="flex items-center gap-3 px-5 pb-2 pt-4">
-          <button type="button" onClick={onBack} aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
-            <ArrowLeft className="h-[18px] w-[18px]" />
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-[20px] font-semibold">{studio.name}</h1>
+    <WebShell>
+      <div className="px-4 pt-6 lg:px-0 lg:pt-10">
+        <button type="button" onClick={onBack} className="inline-flex min-h-[44px] items-center gap-2 text-[15px] text-[#c2c2be] hover:text-white">
+          <ArrowLeft className="h-[18px] w-[18px]" /> Back to {studio.name}
+        </button>
+        <div className="mt-4">
+          <Eyebrow>{dots('Schedule', studio.area)}</Eyebrow>
+          <PageTitle>{studio.name}</PageTitle>
+          <p className="mt-3 text-[17px] text-[#c2c2be]">
+            {upcoming.length ? `${upcoming.length} ${upcoming.length === 1 ? 'class' : 'classes'} coming up. Pick a day, then book in the app.` : 'No classes coming up yet.'}
+          </p>
         </div>
 
-        <div className="px-5 pt-3">
-          <div className="flex items-center gap-3">
-            <button type="button" aria-label="Previous week" onClick={() => setSelected(prevWeek)} disabled={weekStart <= today}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08] disabled:opacity-30">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <span className="text-[22px] font-semibold">{month}</span>
-            <button type="button" aria-label="Next week" onClick={() => setSelected(addDays(selected, 7))}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/[0.08]">
-              <ChevronRight className="h-4 w-4" />
-            </button>
+        <div role="group" aria-label="Day" className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+          {days.map((k) => {
+            const on = k === selected;
+            const n = countByDay.get(k) || 0;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSelected(k)}
+                className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-[10px] px-3.5 py-1.5 text-[15px] font-semibold ${
+                  on ? 'border-2 border-[#B4E443] text-[#B4E443]' : `border ${n ? 'border-[#8e8e91] text-white' : 'border-[#3a393c] text-[#c2c2be] font-medium'}`
+                }`}
+              >
+                <span className="whitespace-nowrap">{dayName(k)}</span>
+                <span className={`text-[12px] font-medium ${on ? 'text-[#B4E443]' : 'text-[#c2c2be]'}`}>{n ? `${n} ${n === 1 ? 'class' : 'classes'}` : 'None'}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <h2 className="mt-10 font-anton text-[32px] font-normal uppercase leading-none text-[#f5f5f3] lg:text-[44px]">
+          {longDay(atNoon(selected).toISOString())}
+        </h2>
+        {items.length === 0 ? (
+          <div className="mt-5 rounded-[18px] border border-[#3a393c] bg-[#19191a] px-5 py-8">
+            <p className="text-[18px] font-semibold">No classes on this day</p>
+            {nextDay ? (
+              <button type="button" onClick={() => setSelected(nextDay)} className="mt-3 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-white underline underline-offset-4">
+                Next classes: {dayName(nextDay)}
+              </button>
+            ) : (
+              <p className="mt-2 text-[15px] text-[#c2c2be]">New dates appear here as soon as the studio adds them.</p>
+            )}
           </div>
-          <div className="mt-4 grid grid-cols-7 text-center" role="tablist" aria-label="Days">
-            {week.map((k) => (
-              <span key={`l-${k}`} className="pb-2 text-[14px] text-white/50">{DAY_LETTERS[weekday(k)]}</span>
-            ))}
-            {week.map((k) => {
-              const isSel = k === selected;
+        ) : (
+          <ol className="mt-4 border-t border-[#3a393c]">
+            {items.map((c) => {
+              const level = levelLabel(c.level);
+              const seats = Number(c.seatsLeft ?? 0);
+              const spots = c.isFull ? 'Full · waitlist in the app' : seats > 0 && seats <= 5 ? `${seats} spot${seats === 1 ? '' : 's'} left` : '';
+              const [hm, ap] = formatTime(c.startTime).split(' ');
+              const name = classTitle(c);
+              const shownName = c.womenOnly ? name.replace(/\s*[-–—|(:]*\s*(ladies|women)[\s-]*only\)?\s*$/i, '').trim() || name : name;
               return (
-                <button key={k} type="button" role="tab" aria-selected={isSel} disabled={k < today} onClick={() => setSelected(k)}
-                  className="flex flex-col items-center disabled:opacity-30">
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-full text-[18px] ${isSel ? 'bg-app-lime font-semibold text-[#141414]' : 'font-medium text-white'}`}>
-                    {Number(k.slice(8))}
-                  </span>
-                  <span className={`mt-1 h-1.5 w-1.5 rounded-full ${daysWithClasses.has(k) ? 'bg-app-lime' : 'bg-transparent'}`} />
-                </button>
+                <li key={c.uuid} className="grid grid-cols-[84px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-[#3a393c] py-5 lg:grid-cols-[120px_minmax(0,1fr)_auto_auto] lg:gap-x-6">
+                  <time dateTime={c.startTime} className="font-anton text-[30px] leading-none text-[#f5f5f3] lg:text-[40px]">
+                    {hm}<span className="ml-1 font-outfit text-[13px] font-semibold text-[#c2c2be]">{ap}</span>
+                  </time>
+                  <div className="min-w-0">
+                    <a href={`/class/${encodeURIComponent(c.uuid)}`} className="text-[17px] font-semibold text-white hover:underline lg:text-[19px]">{shownName}</a>
+                    {c.womenOnly && <span className="ml-2 inline-flex items-center rounded-lg border border-[#8e8e91] px-2 py-0.5 align-middle text-[13px] font-medium text-white">Ladies only</span>}
+                    <p className="mt-1 text-[15px] text-[#c2c2be]">{dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, spots || null)}</p>
+                    <p className="mt-1 text-[15px] font-semibold text-white lg:hidden">{creditsLabel(c.credits)}</p>
+                  </div>
+                  <span className="hidden text-[16px] font-semibold text-white lg:block">{creditsLabel(c.credits)}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBooking(c)}
+                    aria-label={`Book ${shownName} at ${studio.name}, ${dayName(selected)} ${formatTime(c.startTime)}`}
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-white px-5 text-[16px] font-semibold text-[#121212]"
+                  >
+                    {c.isFull ? 'Waitlist' : 'Book'}
+                  </button>
+                </li>
               );
             })}
-          </div>
-        </div>
-
-        <div className="mt-5 min-h-screen rounded-t-[34px] bg-app-card px-5 pb-16 pt-6">
-          <p className="mb-3.5 text-[17px] font-medium text-white/[0.84]">{longDay(atNoon(selected).toISOString())}</p>
-          {items.length === 0 ? (
-            <div className="py-16 text-center">
-              <p className="text-[20px] font-semibold">No classes on this date</p>
-              <p className="mt-2 text-[15px] text-white/[0.68]">Try another day to see this studio schedule.</p>
-            </div>
-          ) : (
-            <div className="space-y-3.5">
-              {items.map((c) => <ClassRow key={c.uuid} c={c} studio={studioLine} onBook={() => setBooking(c)} />)}
-            </div>
-          )}
-        </div>
+          </ol>
+        )}
       </div>
       {booking && (
         <AppSheet path={`class/${encodeURIComponent(booking.uuid)}`} title={`Book ${booking.name || 'this class'}`} onClose={() => setBooking(null)} />
       )}
-    </div>
+    </WebShell>
   );
 };
 
