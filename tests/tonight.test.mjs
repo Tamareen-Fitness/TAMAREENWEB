@@ -107,3 +107,51 @@ test('board shows only the day the page is about', () => {
   const day = buildTonight(toTonightData(raw), NOW, {});
   assert.ok(day.board.every((s) => s.startTime.startsWith('2026-12-17')));
 });
+
+test('levels use the app names, never easy/medium/hard', () => {
+  const html = renderTonight(toTonightData(raw, NOW), NOW);
+  assert.match(html, /<td class="c-lv">Intermediate<\/td>/);
+  assert.doesNotMatch(html, />(Easy|Medium|Hard)</);
+});
+
+test('board: at most one class per studio, filled from other studios', () => {
+  const extra = {
+    ...raw,
+    classes: [
+      ...raw.classes,
+      { uuid: 'b1', name: 'Second at Vélo', startTime: at(18.5), credits: 30, gymId: 'g1' },
+      { uuid: 'b2', name: 'Third at Vélo', startTime: at(19), credits: 30, gymId: 'g1' },
+      { uuid: 'c1', name: 'Boxing', startTime: at(20), credits: 30, gymId: 'g2' },
+    ],
+    studios: [...raw.studios, { uuid: 'g2', name: 'Punch Club', location: 'Hamra, Beirut', slug: 'punch-club' }],
+  };
+  const m = buildTonight(toTonightData(extra, NOW), NOW);
+  assert.deepEqual(m.board.map((s) => s.name), ['Abs & Glutes - Ladies Only', 'Boxing']);
+  assert.equal(m.moreCount, 2);
+  const html = renderTonight(toTonightData(extra, NOW), NOW);
+  assert.match(html, /<a class="st" href="\/punch-club">Punch Club<\/a> · Hamra/);
+});
+
+test('store buttons are counted and tagged per spot', async () => {
+  const { storeDestination, looksLikeBot } = await import('../share/storeclicks.mjs');
+  const html = renderTonight(toTonightData(raw, NOW), NOW);
+  assert.match(html, /href="\/_go\/ios\?from=explore-yourmove" rel="nofollow"/);
+  assert.match(html, /href="\/_go\/android\?from=explore-yourmove" rel="nofollow"/);
+  assert.match(html, /\/_go\/ios\?from=explore-header/);
+  assert.doesNotMatch(html, /href="https:\/\/(apps\.apple|play\.google)/);
+  const a = storeDestination('android', 'explore-header');
+  assert.equal(a.url, 'https://play.google.com/store/apps/details?id=app.tamareen.tamareen&referrer=utm_source%3Dtamareen.app%26utm_medium%3Dexplore%26utm_campaign%3Dexplore-header');
+  assert.match(storeDestination('ios', 'explore-yourmove').url, /^https:\/\/apps\.apple\.com\/lb\/app\/tamareen-fitness\/id6760870297\?ct=explore-yourmove&mt=8$/);
+  assert.equal(storeDestination('ios', '<script>').spot, 'other');
+  assert.equal(storeDestination('windows', 'x'), null);
+  assert.ok(looksLikeBot('Googlebot/2.1') && looksLikeBot('') && !looksLikeBot('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)'));
+});
+
+test('area comes from the address when the studio has none', () => {
+  const d = toTonightData({ ...raw, studios: [
+    { uuid: 'g1', name: 'A', location: 'Spoiler Center Chalhoub building, Ground floor. in the "dead end street، Armenia, Bayrut, Lebanon' },
+  ] }, NOW);
+  assert.equal(d.studios[0].area, 'Mar Mikhael');
+  const d2 = toTonightData({ ...raw, studios: [{ uuid: 'g1', name: 'B', location: 'VGCH+2V9, Beirut, Lebanon' }] }, NOW);
+  assert.equal(d2.studios[0].area, 'Beirut');
+});

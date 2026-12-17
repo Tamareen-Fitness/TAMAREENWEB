@@ -15,6 +15,7 @@ import { classSharePath, studioSharePath } from './routes.mjs';
 import { toTonightData, freshenTonight, fetchTonightLists, renderTonight, toOldExploreShape } from './tonight.mjs';
 import { loadPageData, preloadScript } from './pagedata.mjs';
 import { parsePhotoRequest, smallPhoto, learnPhotoLinks } from './photos.mjs';
+import { storeDestination, looksLikeBot } from './storeclicks.mjs';
 
 const SITE_URL = 'https://tamareen.app';
 const API_BASE = 'https://tamareen-backend-main-ba4d4212e3eb.herokuapp.com';
@@ -144,6 +145,17 @@ async function sendPhoto(kind, id, res) {
 export const sharedLink = onRequest(
   { region: 'us-central1', memory: '256MiB', timeoutSeconds: 15, maxInstances: 10 },
   async (req, res) => {
+    // Store buttons on What's on: count the tap (one log line, no personal data), then go to the store.
+    const go = req.path.match(/^\/_go\/(ios|android)\/?$/);
+    if (go) {
+      const from = typeof req.query?.from === 'string' ? req.query.from.slice(0, 40) : '';
+      const dest = storeDestination(go[1], from);
+      if (!looksLikeBot(req.get('user-agent'))) console.log(JSON.stringify({ event: 'store_click', store: go[1], from: dest.spot }));
+      res.set('Cache-Control', 'no-store');
+      res.set('X-Robots-Tag', 'noindex');
+      res.redirect(302, dest.url);
+      return;
+    }
     // Small photos (/img/<width>/<photo path>?h=...). The CDN answers repeat requests,
     // so only a page's first visitor after a new photo ever reaches this.
     if (req.path.startsWith('/img/')) {

@@ -81,7 +81,7 @@ const when = (iso) => {
   return `${day} · ${time}`;
 };
 const classLine = (c) => {
-  const bits = [when(c.startTime), c.durationMinutes ? `${c.durationMinutes} min` : '', c.level || '', c.credits != null ? `${c.credits} credits` : '', c.womenOnly ? 'Ladies only' : ''].filter(Boolean);
+  const bits = [when(c.startTime), c.durationMinutes ? `${c.durationMinutes} min` : '', ({ easy: 'Beginner', medium: 'Intermediate', hard: 'Advanced' })[String(c.level || '').toLowerCase()] || '', c.credits != null ? `${c.credits} credits` : '', c.womenOnly ? 'Ladies only' : ''].filter(Boolean);
   const at = c.host?.name ? ` at ${esc(c.host.name)}${c.host.area ? `, ${esc(c.host.area)}` : ''}` : '';
   return `<li><a href="/class/${encodeURIComponent(c.uuid)}">${esc(c.name)}</a>${at}: ${esc(bits.join(' · '))}</li>`;
 };

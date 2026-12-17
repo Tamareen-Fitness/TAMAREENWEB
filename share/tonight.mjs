@@ -10,8 +10,7 @@ import { classSharePath, studioSharePath } from './routes.mjs';
 
 const SITE = 'https://tamareen.app';
 const TZ = 'Asia/Beirut';
-const APP_STORE_URL = 'https://apps.apple.com/lb/app/tamareen-fitness/id6760870297';
-const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=app.tamareen.tamareen';
+import { storeClickHref } from './storeclicks.mjs';
 const DAY_MS = 86_400_000;
 const WEEK_DAYS = 7;
 const KEEP_DAYS = 8; // sessions kept in the cached list
@@ -117,11 +116,18 @@ export const toOldExploreShape = (data) => {
 };
 
 /** The studio's neighbourhood, else the last plain-Latin part of its address ("Verdun"). */
+/** Street names people know better as the neighbourhood. */
+const AREA_ALIASES = { armenia: 'Mar Mikhael', 'armenia street': 'Mar Mikhael' };
+
 function areaOf(s) {
   if (str(s.area)) return str(s.area);
-  const parts = String(s.location || '').split(',').map((x) => x.trim()).filter(Boolean)
+  // Split on both commas (English and Arabic "،"), drop the country/city, plus codes and long bits.
+  const all = String(s.location || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+  const parts = all
     .filter((x) => !/^(lebanon|bayrut|beirut)$/i.test(x) && !/\d/.test(x) && !/[^\u0000-\u024F\s'’.-]/.test(x) && x.length <= 30);
-  return parts.length ? parts[parts.length - 1] : undefined;
+  if (parts.length) return AREA_ALIASES[parts[parts.length - 1].toLowerCase()] || parts[parts.length - 1];
+  // Only a street code and the city: say the city, so the board always shows "Studio · Area".
+  return all.some((x) => /^(bayrut|beirut)$/i.test(x)) ? 'Beirut' : undefined;
 }
 
 /** Drop sessions that have started since the data was saved. */
@@ -207,7 +213,17 @@ export function buildTonight(data, now = Date.now(), query = {}) {
   const photoOf = (s) => s.imageUrl || studioOf(s)?.cover || null;
 
   // The board: the next 5 on the day the page is about (tonight, or tomorrow) - never later days.
-  const board = sessions.filter((s) => dayKey(Date.parse(s.startTime)) === focusKey).slice(0, 5);
+  // At most one class per studio, so one busy studio can't fill the board.
+  const board = [];
+  const boardStudios = new Set();
+  for (const s of sessions) {
+    if (board.length === 5) break;
+    if (dayKey(Date.parse(s.startTime)) !== focusKey) continue;
+    const who = s.gymId || s.uuid;
+    if (boardStudios.has(who)) continue;
+    boardStudios.add(who);
+    board.push(s);
+  }
   const shown = new Set(board.map((s) => s.uuid));
   const moreCount = sessions.filter((s) => dayKey(Date.parse(s.startTime)) === focusKey && !shown.has(s.uuid)).length;
 
@@ -325,7 +341,9 @@ const credits = (s) => (s.credits != null ? `${s.credits} ${s.credits === 1 ? 'c
 const shown = (s) => (s.womenOnly ? s.name.replace(/\s*[-–—|(:]*\s*(ladies|women)[\s-]*only\)?\s*$/i, '').trim() || s.name : s.name);
 /** "Vélo Beirut · Concorde" with the studio name linking to its page. */
 const placeHtml = (st, ...more) => [st ? `<a class="st" href="${studioSharePath(st)}">${esc(st.name)}</a>` : '', ...[st?.area, ...more].filter(Boolean).map(esc)].filter(Boolean).join(' · ');
-const levelOf = (s) => (s.level ? s.level.charAt(0).toUpperCase() + s.level.slice(1) : '');
+const LEVELS = { easy: 'Beginner', beginner: 'Beginner', medium: 'Intermediate', intermediate: 'Intermediate', hard: 'Advanced', advanced: 'Advanced' };
+/** The app's level names; unknown values are left out rather than shown raw. */
+const levelOf = (s) => LEVELS[String(s.level || '').trim().toLowerCase()] || '';
 const tagHtml = (s) => (s.womenOnly ? '<span class="tag">Ladies only</span>' : '');
 const timeParts = (ms) => {
   const t = timeOf(ms);
@@ -335,7 +353,7 @@ const timeParts = (ms) => {
 const LOGO = '<a class="logo" href="/" aria-label="Tamareen home"><img src="/brand/tamareen-logo.svg" alt="" width="177" height="24"></a>';
 const APPLE = '<svg viewBox="0 0 384 512" fill="currentColor" aria-hidden="true" width="22" height="22"> <path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z" /> </svg>';
 const PLAY = '<svg viewBox="0 0 512 512" aria-hidden="true" width="22" height="22"> <path fill="#00d7fe" d="M48 59.5v393c0 9.3 5.3 17.3 13 21.3L289 256 61 38.2c-7.7 4-13 12-13 21.3z" /> <path fill="#00f076" d="M361.3 184.3 104.4 35.7c-11.7-6.8-25.3-6.3-35.9-.4L289 256z" /> <path fill="#ff3a44" d="M68.5 476.7c10.6 5.9 24.2 6.4 35.9-.4l256.9-148.6L289 256z" /> <path fill="#ffd500" d="m443.6 210.2-82.3-47.6L289 256l72.3 72.3 82.3-47.6c25.8-14.9 25.8-55.7 0-70.5z" /> </svg>';
-const STORES = `<div class="stores"><a class="store" href="${APP_STORE_URL}">${APPLE}<span><small>Download on the</small>App Store</span></a><a class="store" href="${PLAY_STORE_URL}">${PLAY}<span><small>Get it on</small>Google Play</span></a></div>`;
+const stores = (from) => `<div class="stores"><a class="store" href="${storeClickHref('ios', from)}" rel="nofollow">${APPLE}<span><small>Download on the</small>App Store</span></a><a class="store" href="${storeClickHref('android', from)}" rel="nofollow">${PLAY}<span><small>Get it on</small>Google Play</span></a></div>`;
 
 function head(model) {
   const title = 'Tonight in Beirut · Classes and studios · Tamareen';
@@ -393,7 +411,7 @@ function boardHtml(m) {
 function emptyBoardHtml() {
   return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">The list is updating</h2></div>
 <p class="mt" style="padding:8px 0 18px">Classes will show here in a moment. Meanwhile, every class is in the Tamareen app.</p>
-<div class="left">${STORES}</div></section>`;
+<div class="left">${stores('explore-empty')}</div></section>`;
 }
 
 function tilesHtml(m) {
@@ -469,7 +487,7 @@ ${tables}</section>`;
 }
 
 const SCRIPT = `(()=>{
-const store=/android/i.test(navigator.userAgent)?${JSON.stringify(PLAY_STORE_URL)}:/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)?${JSON.stringify(APP_STORE_URL)}:null;
+const store=/android/i.test(navigator.userAgent)?${JSON.stringify(storeClickHref('android', 'explore-header'))}:/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document)?${JSON.stringify(storeClickHref('ios', 'explore-header'))}:null;
 if(store)document.querySelectorAll('[data-download]').forEach(a=>a.href=store);
 const form=document.querySelector('.fr');
 const show=(day)=>{document.querySelectorAll('.day').forEach(d=>d.hidden=d.dataset.day!==day);form.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.day===day)));};
@@ -499,7 +517,7 @@ ${m.empty ? emptyBoardHtml() : boardHtml(m)}</div></section>`;
 ${hero}
 ${body}
 </main>
-<section class="end" aria-labelledby="move"><h2 id="move">YOUR <span>MOVE.</span></h2><p class="lead">Download Tamareen free. Book any class in seconds.</p>${STORES}</section>
+<section class="end" aria-labelledby="move"><h2 id="move">YOUR <span>MOVE.</span></h2><p class="lead">Download Tamareen free. Book any class in seconds.</p>${stores('explore-yourmove')}</section>
 <footer><div class="wrap ft"><div class="fl"><a href="/" aria-label="Tamareen home" class="flogo"><img src="/brand/tamareen-logo.svg" alt="" width="133" height="18"></a><p>© ${new Date(now).getUTCFullYear()} Tamareen, a JECG Ventures SAL product</p></div><nav aria-label="Footer"><ul><li><a href="/privacy-policy">Privacy</a></li><li><a href="/support">Support</a></li><li><a href="/partners/">For studios</a></li></ul></nav></div></footer>
 <script>${SCRIPT}</script>
 </body></html>`;
