@@ -4,6 +4,7 @@ import { groupByType, typePlacePath, studioPlace, PLACES, TypePlaceRoute, ClassT
 import { studioSharePath } from '../../share/routes.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, Photo } from '../../components/web/WebShell';
 import { GetTheAppCard } from '../../components/web/GetTheApp';
+import { TypeChip } from '../../components/web/Chips';
 import ClassRow from '../../components/web/ClassRow';
 
 const lower = (name: string) => (/^[A-Z]{2,}/.test(name) ? name : name.toLowerCase());
@@ -37,9 +38,9 @@ const ClassTypesPage: React.FC<{ route: TypePlaceRoute }> = ({ route }) => {
   const typeChips = (
     <div className="flex flex-wrap gap-2">
       {otherTypes.map((t) => (
-        <a key={t.slug} href={typePlacePath(t, place)} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">
+        <TypeChip key={t.slug} href={typePlacePath(t, place)}>
           {t.name}
-        </a>
+        </TypeChip>
       ))}
     </div>
   );

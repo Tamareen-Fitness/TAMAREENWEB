@@ -568,7 +568,7 @@ a.st{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ui);t
 .cr{font-size:15px;font-weight:600;text-align:right;white-space:nowrap}
 .btn{min-height:44px;min-width:76px;padding:0 20px;border-radius:12px;background:#fff;color:#121212;font-weight:600;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
 .btn:hover{background:#e9e9e6}
-.tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;margin-left:8px;border-radius:7px;border:1px solid var(--ui);font-size:13px;color:#e6e6e3;vertical-align:2px}
+.tag{margin-left:8px;font-size:14px;font-weight:500;color:var(--li);white-space:nowrap}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:64px 0 22px}
 .sec h2{font-family:A;font-weight:400;font-size:clamp(40px,5vw,60px);line-height:1;text-transform:uppercase} .sec p{color:var(--mu);font-size:16px}
 .vts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
@@ -597,9 +597,10 @@ a.st{color:var(--tx);text-decoration:underline;text-decoration-color:var(--ui);t
 .stc img,.stc .ini{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#2a2a2c}
 .stc .ini{display:flex;align-items:center;justify-content:center;font-family:A;font-size:26px;color:var(--li)}
 .stt{display:flex;flex-direction:column;min-width:0} .stn{font-size:17px;font-weight:600} .sta{font-size:15px;color:var(--mu)}
-.fr{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:0 -4px 8px;scrollbar-width:none}
-.chip{flex:none;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ui);color:#e6e6e3;font-size:15px;display:inline-flex;align-items:center;white-space:nowrap}
-.chip[aria-pressed=true]{border:2px solid var(--li);color:var(--li);font-weight:600}
+.fr{display:flex;gap:8px;overflow-x:auto;padding:10px 4px;margin:0 -4px 8px;scrollbar-width:none}
+.chip{position:relative;flex:none;height:30px;padding:0 11px;border-radius:8px;border:1px solid #47464a;color:#cfcfcb;font-size:12.5px;line-height:1;display:inline-flex;align-items:center;white-space:nowrap}
+.chip::after{content:"";position:absolute;inset:-8px -4px}
+.chip[aria-pressed=true]{border:1.5px solid var(--li);color:var(--li);font-weight:500;border-radius:8px 0 8px 0}
 table{width:100%;border-collapse:collapse} thead th{font-size:14px;color:var(--mu);font-weight:600;text-align:left;padding:10px 0;letter-spacing:.04em}
 td{padding:12px 0;border-top:1px solid var(--line);vertical-align:middle;font-size:16px} td:first-child{font-weight:600;white-space:nowrap;width:100px}
 td.c-st,td.c-lv{color:var(--mu)} td.c-cr{text-align:right;font-weight:600;white-space:nowrap;padding-right:16px} td:last-child{width:96px;text-align:right}
@@ -615,7 +616,7 @@ footer{background:var(--deep);border-top:1px solid #2a2a2c;padding:28px 0;color:
  .wrap{padding:0 16px} header nav,.cta .ghost{display:none} .hd{height:64px} .logo img{height:20px}
  .hero{padding:36px 0 40px} .hg{grid-template-columns:1fr;gap:28px} .lead{font-size:17px}
  .board{padding:4px 16px 8px} .dep{grid-template-columns:70px minmax(0,1fr) auto;gap:12px} .tm{font-size:34px} .ap{display:block;margin:2px 0 0;font-size:13px}
- .dep .cr{display:none} .dn .tag{margin:2px 0 2px 0;display:flex;width:max-content} .dep .when{grid-column:2;text-align:left;margin-top:-6px} .dep .btn{grid-row:1;grid-column:3} .dep .dn{grid-column:2}
+ .dep .cr{display:none} .tag{margin:2px 0;display:block;width:max-content} .nm:has(.tag){flex-direction:column;align-items:flex-start;justify-content:center} .dep .when{grid-column:2;text-align:left;margin-top:-6px} .dep .btn{grid-row:1;grid-column:3} .dep .dn{grid-column:2}
  .vts{grid-template-columns:repeat(2,1fr);gap:12px} .vw{font-size:40px;left:14px;right:14px;bottom:46px} .vw.l{font-size:30px} .vw.xl{font-size:24px} .vn{left:14px;right:14px;bottom:12px;font-size:13.5px}
  .story,.story.flip{grid-template-columns:1fr;gap:8px} .story.flip .sp2{order:0} .sp2{min-height:320px} .si{left:20px;right:20px;bottom:22px}
  .sts{grid-template-columns:1fr;gap:10px} .stc{min-height:76px;padding:12px 14px} .stc img,.stc .ini{width:48px;height:48px}

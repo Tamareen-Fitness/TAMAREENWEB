@@ -11,6 +11,7 @@ import { BookBar, SideFact } from '../../components/web/GetTheApp';
 import {
   PhotoHeader, PageSheet, PageTitle, PlaceLine, SectionLabel, ReadMore, MapCard, ListRow, ReportLine,
 } from '../../components/web/AppPage';
+import { TypeChip, LadiesOnlyPill } from '../../components/web/Chips';
 import ClassRow from '../../components/web/ClassRow';
 
 /**
@@ -56,7 +57,7 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
           {others.size > 0 && (
             <div className="flex flex-wrap justify-center gap-2">
               {[...others].map(([href, label]) => (
-                <a key={href} href={href} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">{label}</a>
+                <TypeChip key={href} href={href}>{label}</TypeChip>
               ))}
             </div>
           )}
@@ -109,9 +110,7 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
         <p className="mt-1 text-[15px] text-white/[0.62]">
           {dots(next.durationMinutes ? `${next.durationMinutes} min` : null, level, creditsLabel(next.credits))}
         </p>
-        {next.womenOnly && (
-          <span className="mt-3 inline-flex rounded-full border border-app-lime px-3 py-1 text-[13px] font-medium text-app-lime">Ladies only</span>
-        )}
+        {next.womenOnly && <LadiesOnlyPill />}
 
         <SectionLabel>Next dates</SectionLabel>
         <div className="space-y-3.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
@@ -140,9 +139,9 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
             <SectionLabel>More like this</SectionLabel>
             <div className="flex flex-wrap gap-2">
               {types.map((t) => (
-                <a key={t.slug} href={typePlacePath(t)} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">
+                <TypeChip key={t.slug} href={typePlacePath(t)}>
                   {t.name} in Beirut
-                </a>
+                </TypeChip>
               ))}
             </div>
           </>

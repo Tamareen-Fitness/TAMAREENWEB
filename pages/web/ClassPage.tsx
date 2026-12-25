@@ -11,7 +11,7 @@ import { classSharePath } from '../../share/routes.mjs';
 import { weeklyPath } from '../../share/weekly.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
 import { BookBar, SideFact } from '../../components/web/GetTheApp';
-import { TimeChip, ChipRow } from '../../components/web/Chips';
+import { TimeChip, ChipRow, LadiesOnlyPill } from '../../components/web/Chips';
 import ClassRow from '../../components/web/ClassRow';
 import { amenityNames } from './StudioPage';
 import {
@@ -163,9 +163,7 @@ const ClassView: React.FC<{
         <p className="mt-1.5 text-[16px] font-medium text-white">
           {dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, creditsLabel(c.credits))}
         </p>
-        {c.womenOnly && (
-          <span className="mt-3 inline-flex rounded-full bg-[rgba(20,20,20,0.85)] px-3 py-1 text-[13px] font-medium text-white">Ladies only</span>
-        )}
+        {c.womenOnly && <LadiesOnlyPill />}
 
         {!upcoming && (
           <div className="mt-6 rounded-[18px] bg-app-card p-4 text-[15px] text-white/70">
@@ -184,7 +182,7 @@ const ClassView: React.FC<{
                   key={s.uuid}
                   href={`/class/${encodeURIComponent(s.uuid)}`}
                   onClick={onPickDate && s.uuid !== c.uuid ? () => onPickDate(s) : undefined}
-                  state={s.uuid === c.uuid ? 'chosen' : s.isFull ? 'muted' : 'normal'}
+                  state={s.uuid === c.uuid ? 'chosen' : s.isFull ? 'full' : 'normal'}
                   label={whenChip(s.startTime)}
                 />
               ))}

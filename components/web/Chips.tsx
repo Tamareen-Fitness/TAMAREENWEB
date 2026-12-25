@@ -1,28 +1,34 @@
-// The app's chips, copied from tamareen-mobile:
-// - TimeChip: Components/Cards/SearchClassCard slotPill and Screens/ClassDetails dateChip.
-//   Thin outline; the chosen one is lime with square top-right and bottom-left corners.
-// - DayChip: Screens/Home dayChip ("Today", "Tomorrow", "Sun 13"); lime fill when selected.
+// The app's chips, the same everywhere (tamareen-mobile):
+// - TimeChip, DayChip: Components/SessionChip. Thin outline, never filled; the chosen one is
+//   lime with square top-right and bottom-left corners; a full one has a dashed edge.
+// - TypeChip: Components/InterestChip. Soft grey, no edge.
+// - LadiesOnlyPill: Screens/ClassDetails ladiesOnlyPill (class pages; lists use lime text).
 import React from 'react';
 
-const LIME = '#BCE851';
+type TimeChipState = 'normal' | 'chosen' | 'full' | 'none' | 'more';
 
-type TimeChipState = 'normal' | 'chosen' | 'muted' | 'more';
+const SIZE = { card: 'h-8 px-3 text-[13px]', small: 'h-[30px] px-[11px] text-[12.5px]' };
+const LOOK: Record<TimeChipState, string> = {
+  normal: 'border border-[#47464A] text-[#CFCFCB]',
+  chosen: 'border-[1.5px] border-[#B4E443] text-[#B4E443] font-medium rounded-tr-none rounded-bl-none',
+  full: 'border border-dashed border-[#47464A] text-white/45',
+  none: 'border border-[#47464A] text-white/45',
+  more: 'border border-[#47464A] text-white font-medium',
+};
+// The invisible edge keeps the tap area 44px tall around a 30px chip.
+const TAP = "relative after:absolute after:-inset-x-1 after:-inset-y-[8px] after:content-['']";
+const chipClass = (state: TimeChipState, size: keyof typeof SIZE) =>
+  `inline-flex shrink-0 items-center whitespace-nowrap rounded-lg leading-none ${SIZE[size]} ${LOOK[state]}`;
 
 export const TimeChip: React.FC<{
   label: string;
   state?: TimeChipState;
-  size?: 'card' | 'details';
+  size?: 'card' | 'small';
   href?: string;
   onClick?: () => void;
-}> = ({ label, state = 'normal', size = 'details', href, onClick }) => {
-  const box = size === 'card' ? 'px-2 py-1 text-[12px] font-medium' : 'px-[11px] py-[5px] text-[13px]';
-  const look: Record<TimeChipState, string> = {
-    normal: `border-white/25 ${size === 'card' ? 'text-[#A3A3A0]' : 'text-white/75'}`,
-    chosen: 'border-[#BCE851] text-[#BCE851] font-medium rounded-tr-none rounded-bl-none',
-    muted: 'border-white/[0.12] bg-white/5 text-white/45 font-medium',
-    more: 'border-white/25 text-white font-medium',
-  };
-  const cls = `inline-flex shrink-0 items-center whitespace-nowrap rounded-lg border leading-tight ${box} ${look[state]}`;
+}> = ({ label, state = 'normal', size = 'small', href, onClick }) => {
+  const cls = chipClass(state as TimeChipState, size as keyof typeof SIZE);
+  const text = state === 'full' ? `${label} · Full` : label;
   if (href) {
     // A real link (open in a new tab, search engines), but a plain click is handled in the page.
     const click = onClick
@@ -32,29 +38,35 @@ export const TimeChip: React.FC<{
         onClick();
       }
       : undefined;
-    return <a href={href} onClick={click} className={cls} aria-current={state === 'chosen' ? 'true' : undefined}>{label}</a>;
+    return <a href={href} onClick={click} className={`${cls} ${TAP}`} aria-current={state === 'chosen' ? 'true' : undefined}>{text}</a>;
   }
-  if (onClick) return <button type="button" onClick={onClick} className={cls}>{label}</button>;
-  return <span className={cls}>{label}</span>;
+  if (onClick) return <button type="button" onClick={onClick} className={`${cls} ${TAP}`}>{text}</button>;
+  return <span className={cls}>{text}</span>;
 };
 
-export const DayChip: React.FC<{ label: string; selected?: boolean; onClick?: () => void }> = ({ label, selected, onClick }) => (
+/** A day to pick ("Today", "Tomorrow", "Sun 27"); greyed when it has no classes. */
+export const DayChip: React.FC<{ label: string; count: number; selected?: boolean; onClick: () => void }> = ({ label, count, selected, onClick }) => (
   <button
     type="button"
-    role="tab"
-    aria-selected={!!selected}
+    aria-pressed={!!selected}
+    aria-label={`${label}, ${count ? `${count} ${count === 1 ? 'class' : 'classes'}` : 'no classes'}`}
     onClick={onClick}
-    className={`shrink-0 whitespace-nowrap rounded-[10px] px-3.5 py-2 text-[13px] leading-tight ${
-      selected ? 'bg-[#BCE851] text-[#141414] font-semibold' : 'bg-[#3B3B3B] text-[#F5F5F3] font-medium'
-    }`}
+    className={`${chipClass(selected ? 'chosen' : count ? 'normal' : 'none', 'small')} ${TAP}`}
   >
     {label}
   </button>
 );
 
-/** Horizontal chip row that scrolls edge to edge, like the app's. */
-export const ChipRow: React.FC<{ children: React.ReactNode; role?: string; className?: string }> = ({ children, role, className = '' }) => (
-  <div role={role} className={`flex gap-2 overflow-x-auto -mx-6 px-6 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:!mx-0 lg:!px-0 ${className}`}>{children}</div>
+/** A class type, or another page to open. */
+export const TypeChip: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+  <a href={href} className="inline-flex items-center rounded-[10px] bg-white/[0.12] px-3 py-[9px] text-[14px] font-medium text-white hover:bg-white/[0.18]">{children}</a>
 );
 
-export { LIME };
+export const LadiesOnlyPill: React.FC = () => (
+  <span className="mt-2.5 inline-flex rounded-full border border-[#BCE851] px-3 py-[5px] text-[13px] font-semibold leading-tight text-[#BCE851]">Ladies only</span>
+);
+
+/** Horizontal chip row that scrolls edge to edge, like the app's. */
+export const ChipRow: React.FC<{ children: React.ReactNode; role?: string; className?: string }> = ({ children, role, className = '' }) => (
+  <div role={role} className={`flex gap-2 overflow-x-auto -mx-6 px-6 py-2 -my-2 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:!mx-0 lg:!px-0 ${className}`}>{children}</div>
+);

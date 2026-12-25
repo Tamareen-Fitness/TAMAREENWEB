@@ -10,6 +10,7 @@ import {
 import { studioSharePath } from '../../share/routes.mjs';
 import { weeklyPath } from '../../share/weekly.mjs';
 import { WebShell, useLoad, LoadingBlock, MessageBlock, dots } from '../../components/web/WebShell';
+import { DayChip, TypeChip } from '../../components/web/Chips';
 import { AppSheet, SideFact, SideStoreLinks } from '../../components/web/GetTheApp';
 import {
   PhotoHeader, PageSheet, PageTitle, Eyebrow, PlaceLine, SectionLabel, ReadMore, MapCard, AmenityGrid,
@@ -144,7 +145,7 @@ const StudioView: React.FC<{ studio: Studio; classes: ClassItem[]; amenities: Am
             <SectionLabel>Weekly classes</SectionLabel>
             <div className="flex flex-wrap gap-2">
               {weekly.map(([href, label]) => (
-                <a key={href} href={href} className="rounded-[10px] bg-[#3B3B3B] px-3.5 py-2 text-[14px] font-medium text-[#F5F5F3] hover:bg-[#4a4a4a]">{label}</a>
+                <TypeChip key={href} href={href}>{label}</TypeChip>
               ))}
             </div>
           </>
@@ -209,23 +210,12 @@ const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () 
           </p>
         </div>
 
-        <div role="group" aria-label="Day" className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
+        <div role="group" aria-label="Day" className="-mx-4 mt-7 flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:px-0">
           {days.map((k) => {
             const on = k === selected;
             const n = countByDay.get(k) || 0;
             return (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setSelected(k)}
-                className={`flex min-h-[44px] shrink-0 flex-col items-center justify-center rounded-[10px] px-3.5 py-1.5 text-[15px] font-semibold ${
-                  on ? 'border-2 border-[#B4E443] text-[#B4E443]' : `border ${n ? 'border-[#8e8e91] text-white' : 'border-[#3a393c] text-[#c2c2be] font-medium'}`
-                }`}
-              >
-                <span className="whitespace-nowrap">{dayName(k)}</span>
-                <span className={`text-[12px] font-medium ${on ? 'text-[#B4E443]' : 'text-[#c2c2be]'}`}>{n ? `${n} ${n === 1 ? 'class' : 'classes'}` : 'None'}</span>
-              </button>
+              <DayChip key={k} label={dayName(k)} count={n} selected={on} onClick={() => setSelected(k)} />
             );
           })}
         </div>
@@ -260,8 +250,11 @@ const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () 
                   </time>
                   <div className="min-w-0">
                     <a href={weeklyPath(studio, c) || `/class/${encodeURIComponent(c.uuid)}`} className="text-[17px] font-semibold text-white hover:underline lg:text-[19px]">{shownName}</a>
-                    {c.womenOnly && <span className="ml-2 inline-flex items-center rounded-lg border border-[#8e8e91] px-2 py-0.5 align-middle text-[13px] font-medium text-white">Ladies only</span>}
-                    <p className="mt-1 text-[15px] text-[#c2c2be]">{dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, spots || null)}</p>
+                    <p className="mt-1 text-[15px] text-[#c2c2be]">
+                      {dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level)}
+                      {c.womenOnly && <>{c.durationMinutes || level ? ' · ' : ''}<span className="font-medium text-[#BCE851]">Ladies only</span></>}
+                      {spots && `${c.durationMinutes || level || c.womenOnly ? ' · ' : ''}${spots}`}
+                    </p>
                     <p className="mt-1 text-[15px] font-semibold text-white lg:hidden">{creditsLabel(c.credits)}</p>
                   </div>
                   <span className="hidden text-[16px] font-semibold text-white lg:block">{creditsLabel(c.credits)}</span>
