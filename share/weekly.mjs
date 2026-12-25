@@ -128,7 +128,7 @@ export async function loadWeekly(route, apiBase) {
     `<p>${esc(pattern)}</p>`,
     facts ? `<p>${esc(facts)}</p>` : '',
     about ? `<p>${esc(about)}</p>` : '',
-    `<h2>Next dates</h2><ul>${listed.map((c) => `<li><a href="${esc(classSharePath(c.uuid))}">${esc(when(startOf(c)))}</a>${c.isFull ? ' · Full' : ''}</li>`).join('')}</ul>`,
+    `<h2>Next dates</h2><ul>${listed.map((c) => `<li><a href="${esc(classSharePath(c.uuid))}" rel="nofollow">${esc(when(startOf(c)))}</a>${c.isFull ? ' · Full' : ''}</li>`).join('')}</ul>`,
     types.length ? `<p>More like this: ${types.map((t) => `<a href="${typePlacePath(t)}">${esc(t.name)} classes in Beirut</a>`).join(' · ')}</p>` : '',
     `<p>Book ${esc(name)} in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,
     '</main>',

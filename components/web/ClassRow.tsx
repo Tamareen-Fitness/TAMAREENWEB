@@ -8,15 +8,15 @@ import { BookButton } from './BookButton';
  * One class, laid out like the app's SearchClassCard: 84px photo, title, grey meta lines,
  * the time chip with spots left, then credits and a small white Book.
  */
-const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | null; onBook?: () => void; className?: string }> = ({
-  c, showDay, studio, onBook, className = '',
+const ClassRow: React.FC<{ c: ClassItem; showDay?: boolean; studio?: string | null; onBook?: () => void; className?: string; rel?: string }> = ({
+  c, showDay, studio, onBook, className = '', rel,
 }) => {
   const level = levelLabel(c.level);
   const seats = Number(c.seatsLeft ?? 0);
   const studioLine = dots(studio === null ? null : (studio ?? c.host?.name), c.host?.area);
   const spots = c.isFull ? 'Full' : seats > 0 && seats <= 5 ? `${seats} spot${seats === 1 ? '' : 's'} left` : '';
   return (
-    <a href={`/class/${encodeURIComponent(c.uuid)}`} className={`block rounded-[18px] bg-[#272628] p-3 ${className}`}>
+    <a href={`/class/${encodeURIComponent(c.uuid)}`} rel={rel} className={`block rounded-[18px] bg-[#272628] p-3 ${className}`}>
       <div className="flex gap-3">
         <Photo src={classImage(c)} alt="" size={240} className="w-[84px] h-[84px] rounded-[14px] shrink-0" />
         <div className="flex-1 min-w-0">

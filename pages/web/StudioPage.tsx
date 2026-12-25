@@ -259,7 +259,7 @@ const ScheduleView: React.FC<{ studio: Studio; classes: ClassItem[]; onBack: () 
                     {hm}<span className="ml-1 font-outfit text-[13px] font-semibold text-[#c2c2be]">{ap}</span>
                   </time>
                   <div className="min-w-0">
-                    <a href={`/class/${encodeURIComponent(c.uuid)}`} className="text-[17px] font-semibold text-white hover:underline lg:text-[19px]">{shownName}</a>
+                    <a href={weeklyPath(studio, c) || `/class/${encodeURIComponent(c.uuid)}`} className="text-[17px] font-semibold text-white hover:underline lg:text-[19px]">{shownName}</a>
                     {c.womenOnly && <span className="ml-2 inline-flex items-center rounded-lg border border-[#8e8e91] px-2 py-0.5 align-middle text-[13px] font-medium text-white">Ladies only</span>}
                     <p className="mt-1 text-[15px] text-[#c2c2be]">{dots(c.durationMinutes ? `${c.durationMinutes} min` : null, level, spots || null)}</p>
                     <p className="mt-1 text-[15px] font-semibold text-white lg:hidden">{creditsLabel(c.credits)}</p>

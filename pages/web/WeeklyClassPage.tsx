@@ -115,7 +115,7 @@ const WeeklyClassPage: React.FC<{ route: WeeklyRoute }> = ({ route }) => {
 
         <SectionLabel>Next dates</SectionLabel>
         <div className="space-y-3.5 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
-          {dates.slice(0, 12).map((c) => <ClassRow key={c.uuid} c={{ ...c, host }} showDay studio={null} />)}
+          {dates.slice(0, 12).map((c) => <ClassRow key={c.uuid} c={{ ...c, host }} showDay studio={null} rel="nofollow" />)}
         </div>
 
         {next.description && (

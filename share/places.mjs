@@ -203,7 +203,7 @@ export async function loadTypePlace(route, apiBase, sharePaths) {
         ? `<h2>Upcoming ${esc(lower(type.name))} classes</h2><ul>${next.map((c) => {
           const s = type.studios.find((x) => x.uuid === (c.gymId || c.gym_id));
           const lasting = weeklyPath ? weeklyPath(s, c) : null;
-          return `<li><a href="${esc(lasting || classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(s?.name || '')} · <a href="${esc(classSharePath(c.uuid))}">${esc(when(startOf(c)))}</a> · ${esc(credits(c.credits))}</li>`;
+          return `<li><a href="${esc(lasting || classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(s?.name || '')} · <a href="${esc(classSharePath(c.uuid))}"${lasting ? ' rel="nofollow"' : ''}>${esc(when(startOf(c)))}</a> · ${esc(credits(c.credits))}</li>`;
         }).join('')}</ul>`
         : '',
       typeLinks(type.slug) ? `<h2>Other classes in ${esc(place.name)}</h2><ul>${typeLinks(type.slug)}</ul>` : '',

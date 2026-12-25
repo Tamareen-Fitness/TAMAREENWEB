@@ -240,7 +240,12 @@ function studioSeo(studio, place, about, classes) {
     where ? `<p><a href="https://www.google.com/maps/search/?api=1&amp;query=${where.latitude},${where.longitude}">Directions</a></p>` : '',
     hours.length ? `<h2>Opening hours</h2><ul>${hours.map((d) => `<li>${cap(d.day)}: ${d.open}–${d.close}</li>`).join('')}</ul>` : '',
     upcoming.length
-      ? `<h2>Upcoming classes</h2><ul>${upcoming.map((c) => `<li><a href="${esc(classSharePath(c.uuid))}">${esc(c.name || c.title || 'Class')}</a> · ${esc(when(c.startTime || c.start_time))} · ${esc(credits(c.credits))}</li>`).join('')}</ul>`
+      ? `<h2>Upcoming classes</h2><ul>${upcoming.map((c) => {
+        const lasting = weeklyPath(studio, c);
+        const date = esc(when(c.startTime || c.start_time));
+        const exact = esc(classSharePath(c.uuid));
+        return `<li><a href="${lasting ? esc(lasting) : exact}">${esc(c.name || c.title || 'Class')}</a> · ${lasting ? `<a href="${exact}" rel="nofollow">${date}</a>` : date} · ${esc(credits(c.credits))}</li>`;
+      }).join('')}</ul>`
       : '',
     weeklyList(studio, classes),
     `<p>Book ${esc(studio.name)} classes in the Tamareen app, with credits that work at every studio on Tamareen.</p>`,

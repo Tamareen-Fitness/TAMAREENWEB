@@ -7,6 +7,7 @@
 //   a few lines of script switch days in place and keep "In 25 min" current.
 
 import { classSharePath, studioSharePath } from './routes.mjs';
+import { weeklyPath } from './weekly.mjs';
 
 const SITE = 'https://tamareen.app';
 const TZ = 'Asia/Beirut';
@@ -336,6 +337,10 @@ const smallPhoto = (photo, width) => {
 };
 const bg = (url) => (url ? ` style="background-image:url('${esc(url)}')"` : '');
 const classHref = (s) => classSharePath(s.uuid);
+/** A class's name opens its lasting weekly page (events and studios without a short name: the date itself). */
+const nameHref = (s, st) => weeklyPath(st, s) || classHref(s);
+/** Book opens the exact date. Search engines are asked to skip it when there's a weekly page: dates go stale. */
+const bookAttrs = (s, st) => `href="${classHref(s)}"${weeklyPath(st, s) ? ' rel="nofollow"' : ''}`;
 const credits = (s) => (s.credits != null ? `${s.credits} ${s.credits === 1 ? 'credit' : 'credits'}` : '');
 /** "Abs & Glutes - Ladies Only" shows as "Abs & Glutes" next to its Ladies only tag. */
 const shown = (s) => (s.womenOnly ? s.name.replace(/\s*[-–—|(:]*\s*(ladies|women)[\s-]*only\)?\s*$/i, '').trim() || s.name : s.name);
@@ -400,9 +405,9 @@ function boardHtml(m) {
     const where = m.helpers.place(s);
     const label = `Book ${shown(s)}${m.helpers.studioOf(s) ? ` at ${m.helpers.studioOf(s).name}` : ''}, ${m.helpers.dayWords(dayKey(ms))} ${timeOf(ms)}`;
     return `<li class="dep"><time class="tm" datetime="${localIso(ms)}">${hm}<span class="ap">${ap}</span></time>
-<div class="dn"><a class="nm" href="${classHref(s)}">${esc(shown(s))}</a>${tagHtml(s)}${where ? `<div class="mt">${placeHtml(m.helpers.studioOf(s))}</div>` : ''}</div>
+<div class="dn"><a class="nm" href="${nameHref(s, m.helpers.studioOf(s))}">${esc(shown(s))}</a>${tagHtml(s)}${where ? `<div class="mt">${placeHtml(m.helpers.studioOf(s))}</div>` : ''}</div>
 <div class="when${soon ? ' soon' : ''}" data-start="${ms}">${rel}</div><div class="cr">${credits(s)}</div>
-<a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
+<a class="btn" ${bookAttrs(s, m.helpers.studioOf(s))} aria-label="${esc(label)}">Book</a></li>`;
   }).join('');
   const more = m.moreCount ? `<a href="/explore/?day=${m.focusKey}#all">${m.moreCount} more ${m.mode === 'tonight' ? 'tonight' : 'tomorrow'}</a>` : '';
   return `<section class="board" aria-labelledby="soon"><div class="bh"><h2 id="soon">${m.mode !== 'tonight' ? 'First up tomorrow' : m.board.length && Date.parse(m.board[0].startTime) - m.now > 3 * 60 * 60_000 ? 'Up next today' : 'Starting soon'}</h2>${more}</div><ol>${rows}</ol></section>`;
@@ -431,8 +436,8 @@ function miniHtml(s, m) {
   const day = m.helpers.dayWords(dayKey(ms));
   const dayShort = day === 'today' ? 'Today' : day === 'tomorrow' ? 'Tmrw' : day.split(' ')[0];
   const label = `Book ${shown(s)}${st ? ` at ${st.name}` : ''}, ${day} ${timeOf(ms)}`;
-  return `<li class="mini"><time class="mt2" datetime="${localIso(ms)}"><span>${esc(dayShort)}</span>${timeOf(ms)}</time><div class="mi"><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${meta ? `<div class="mt">${placeHtml(st, levelOf(s))}</div>` : ''}</div>
-<div class="cr">${credits(s)}</div><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></li>`;
+  return `<li class="mini"><time class="mt2" datetime="${localIso(ms)}"><span>${esc(dayShort)}</span>${timeOf(ms)}</time><div class="mi"><a class="nm" href="${nameHref(s, st)}">${esc(shown(s))}${tagHtml(s)}</a>${meta ? `<div class="mt">${placeHtml(st, levelOf(s))}</div>` : ''}</div>
+<div class="cr">${credits(s)}</div><a class="btn" ${bookAttrs(s, st)} aria-label="${esc(label)}">Book</a></li>`;
 }
 
 function storiesHtml(m) {
@@ -451,7 +456,7 @@ function rowHtml(s, m, hidden) {
   const st = m.helpers.studioOf(s);
   const where = m.helpers.place(s);
   const label = `Book ${shown(s)}${st ? ` at ${st.name}` : ''}, ${m.helpers.dayWords(dayKey(ms))} ${timeOf(ms)}`;
-  return `<tr${hidden ? ' class="extra" hidden' : ''}><td><time datetime="${localIso(ms)}">${timeOf(ms)}</time></td><td><a class="nm" href="${classHref(s)}">${esc(shown(s))}${tagHtml(s)}</a>${where ? `<span class="sub2">${placeHtml(st)}</span>` : ''}</td><td class="c-st">${placeHtml(st)}</td><td class="c-lv">${esc(levelOf(s))}</td><td class="c-cr">${credits(s)}</td><td><a class="btn" href="${classHref(s)}" aria-label="${esc(label)}">Book</a></td></tr>`;
+  return `<tr${hidden ? ' class="extra" hidden' : ''}><td><time datetime="${localIso(ms)}">${timeOf(ms)}</time></td><td><a class="nm" href="${nameHref(s, st)}">${esc(shown(s))}${tagHtml(s)}</a>${where ? `<span class="sub2">${placeHtml(st)}</span>` : ''}</td><td class="c-st">${placeHtml(st)}</td><td class="c-lv">${esc(levelOf(s))}</td><td class="c-cr">${credits(s)}</td><td><a class="btn" ${bookAttrs(s, st)} aria-label="${esc(label)}">Book</a></td></tr>`;
 }
 
 function studiosHtml(m) {
