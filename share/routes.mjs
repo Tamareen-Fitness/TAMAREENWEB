@@ -7,7 +7,7 @@
 
 // The website's own pages: never treated as a studio's short name.
 // (The backend also refuses these as short names.)
-export const SITE_PAGES = ['explore', 'partners', 'privacy-policy', 'support'];
+export const SITE_PAGES = ['explore', 'partners', 'privacy-policy', 'support', 'delete-account'];
 
 // Words the backend never gives a studio (backend src/svc/apis/studio-slugs.js
 // RESERVED_SLUGS). They keep showing the homepage, as before short links.

@@ -108,7 +108,7 @@ const faqPage = {
   })),
 };
 
-export const pages: Record<'user' | 'studio' | 'privacy' | 'support', PageSeo> = {
+export const pages: Record<'user' | 'studio' | 'privacy' | 'support' | 'deleteAccount', PageSeo> = {
   user: {
     path: '/',
     title: 'Tamareen – Book Pilates, Yoga & Boxing Classes in Beirut',
@@ -152,6 +152,13 @@ export const pages: Record<'user' | 'studio' | 'privacy' | 'support', PageSeo> =
     title: 'Support | Tamareen',
     ogTitle: 'Tamareen Support',
     description: 'Contact Tamareen support for help with your account, bookings, payments or studio partnership.',
+    jsonLd: [organization],
+  },
+  deleteAccount: {
+    path: '/delete-account/',
+    title: 'Delete Your Account | Tamareen',
+    ogTitle: 'Delete your Tamareen account',
+    description: 'How to ask Tamareen (JECG Ventures SAL) to delete your account and personal data, what is deleted and what may be kept.',
     jsonLd: [organization],
   },
 };

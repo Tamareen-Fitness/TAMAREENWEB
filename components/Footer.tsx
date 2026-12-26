@@ -46,6 +46,7 @@ const Footer: React.FC = () => {
             <h4 className="text-white font-semibold mb-5">Legal</h4>
             <ul className="space-y-4">
               <li><a href="/privacy-policy" className="text-white/50 hover:text-app-lime text-sm transition-colors">Privacy Policy</a></li>
+              <li><a href="/delete-account" className="text-white/50 hover:text-app-lime text-sm transition-colors">Delete account</a></li>
             </ul>
           </div>
         </div>

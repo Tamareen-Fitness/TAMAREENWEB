@@ -12,6 +12,7 @@ import Statement from './components/Statement';
 import DownloadCTA from './components/DownloadCTA';
 import PrivacyPolicyPage from './pages/public/PrivacyPolicyPage';
 import SupportPage from './pages/public/SupportPage';
+import DeleteAccountPage from './pages/public/DeleteAccountPage';
 import ClassPage from './pages/web/ClassPage';
 import StudioPage from './pages/web/StudioPage';
 import ExplorePage from './pages/web/ExplorePage';
@@ -22,7 +23,7 @@ import { typePlaceRoute, TypePlaceRoute } from './share/places.mjs';
 import { weeklyRoute, WeeklyRoute } from './share/weekly.mjs';
 
 
-export type Page = 'user' | 'studio' | 'privacy' | 'support';
+export type Page = 'user' | 'studio' | 'privacy' | 'support' | 'deleteAccount';
 
 /** Pages built from live data in the browser (not pre-rendered). Same URLs the app shares. */
 // /class/<id>, /gym/<id> and /<studio short name> (see share/routes.mjs), plus /explore.
@@ -55,6 +56,7 @@ export const pageFromPath = (path: string): Page => {
   if (p === '/partners') return 'studio';
   if (p === '/privacy-policy') return 'privacy';
   if (p === '/support') return 'support';
+  if (p === '/delete-account') return 'deleteAccount';
   return 'user';
 };
 
@@ -62,7 +64,7 @@ const App: React.FC<{ page: Page }> = ({ page }) => (
   // Every page shares the same nav and footer, so the whole site reads as one.
   <div className="min-h-screen overflow-x-clip bg-app-bg selection:bg-app-lime/30 font-sans">
     <Navbar />
-    {page === 'privacy' ? <PrivacyPolicyPage /> : page === 'support' ? <SupportPage /> : (
+    {page === 'privacy' ? <PrivacyPolicyPage /> : page === 'support' ? <SupportPage /> : page === 'deleteAccount' ? <DeleteAccountPage /> : (
       <main>
         {page === 'user' ? (
           <>
