@@ -139,6 +139,8 @@ export async function loadPreview(route, apiBase, opts = {}) {
   return {
     ...(opts.full ? studioSeo(studio, place, about, Array.isArray(classes) ? classes : []) : {}),
     title: studio.name,
+    // Same words as StudioPage.tsx sets in the browser.
+    searchTitle: Array.isArray(classes) && classes.length ? `${studio.name}: Classes & Timetable` : null,
     description: about
       ? clip(`${studio.name}, ${String(studio.area || '').trim() || 'Beirut'}: ${about}`, 158)
       : clip(`${place ? `${clip(place, 70)}. ` : ''}Book classes here with Tamareen.`, 140),
@@ -272,7 +274,7 @@ function studioSeo(studio, place, about, classes) {
 /** Head tags for a shared link. `preview` null → a generic Tamareen preview that isn't indexed. */
 export function renderSharedHead(route, preview) {
   const url = `${SITE_URL}${preview?.canonicalPath || routePath(route)}`;
-  const title = preview ? `${preview.title} | Tamareen` : 'Tamareen – Book fitness classes in Beirut';
+  const title = preview ? `${preview.searchTitle || preview.title} | Tamareen` : 'Tamareen – Book fitness classes in Beirut';
   const ogTitle = preview ? preview.title : 'Tamareen';
   const description = preview?.description || 'Book pilates, reformer, yoga, boxing and dance classes in Beirut with one credit wallet.';
   const image = preview?.image && /^https:\/\//.test(preview.image) ? preview.image : DEFAULT_IMAGE;

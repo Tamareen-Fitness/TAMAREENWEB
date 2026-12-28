@@ -361,8 +361,10 @@ const PLAY = '<svg viewBox="0 0 512 512" aria-hidden="true" width="22" height="2
 const stores = (from) => `<div class="stores"><a class="store" href="${storeClickHref('ios', from)}" rel="nofollow">${APPLE}<span><small>Download on the</small>App Store</span></a><a class="store" href="${storeClickHref('android', from)}" rel="nofollow">${PLAY}<span><small>Get it on</small>Google Play</span></a></div>`;
 
 function head(model) {
-  const title = 'Tonight in Beirut · Classes and studios · Tamareen';
-  const description = "Classes starting soon at Beirut's boutique studios: pilates, yoga, dance, cycling and more. Book in the Tamareen app.";
+  // Search title says what people type; shared links keep the page's own name.
+  const title = 'Fitness Classes in Beirut Today: Pilates, Yoga, Cycling';
+  const shareTitle = 'Tonight in Beirut · Classes and studios · Tamareen';
+  const description = "See today's and this week's fitness classes at Beirut's boutique studios: pilates, yoga, dance, cycling and more. Book in the Tamareen app.";
   const listed = [...model.board, ...(model.days.find((d) => d.key === model.selectedDay)?.rows || []).slice(0, 12)];
   const seen = new Set();
   const events = listed.filter((s) => !seen.has(s.uuid) && seen.add(s.uuid)).map((s, i) => {
@@ -387,7 +389,7 @@ function head(model) {
 <title>${esc(title)}</title><meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${SITE}/explore/"><meta name="robots" content="index,follow">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Tamareen"><meta property="og:url" content="${SITE}/explore/">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
+<meta property="og:title" content="${esc(shareTitle)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${SITE}/brand/og-image.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212"><link rel="icon" href="/brand/favicon.png">
 <link rel="preload" href="/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>

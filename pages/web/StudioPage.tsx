@@ -31,9 +31,10 @@ const StudioPage: React.FC<{ id?: string; slug?: string }> = ({ id: givenId, slu
   }, [givenId, slug]);
 
   const name = res.state === 'ready' ? res.data.studio.name : null;
+  const hasClasses = res.state === 'ready' && res.data.classes.length > 0; // same title as share/preview.mjs
   useEffect(() => {
-    if (name) document.title = `${name} | Tamareen`;
-  }, [name]);
+    if (name) document.title = `${name}${hasClasses ? ': Classes & Timetable' : ''} | Tamareen`;
+  }, [name, hasClasses]);
 
   if (res.state === 'loading') return <WebShell header={false}><LoadingBlock /></WebShell>;
   if (res.state === 'missing') {
