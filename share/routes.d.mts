@@ -11,3 +11,5 @@ export function classSharePath(classId: string): string;
 export function studioSharePath(studio: { uuid?: string; slug?: string | null } | null | undefined): string;
 export function sharedRoute(pathname: string): SharedRoute | null;
 export function routePath(route: SharedRoute): string;
+export const RENAMED_STUDIOS: Record<string, string>;
+export function movedStudio(pathname: string): string | null;

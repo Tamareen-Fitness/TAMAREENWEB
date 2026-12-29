@@ -29,6 +29,20 @@ export function isShortName(value) {
   return s.length >= 3 && s.length <= 40 && SHORT_NAME.test(s) && !SITE_PAGES.includes(s) && !RESERVED.has(s);
 }
 
+// Studios whose short name changed: old name → new name. The website sends the old
+// links to the new ones, so links already shared keep working. Add a line whenever a
+// studio's short name changes; remove it if another studio is ever given the old name.
+export const RENAMED_STUDIOS = {
+  zafir: 'zafir-monsef', // Dec 2026
+};
+
+/** "/zafir/morning-flow" → "/zafir-monsef/morning-flow"; null when the studio hasn't been renamed. */
+export function movedStudio(pathname) {
+  const m = String(pathname || '').replace(/\/+$/, '').toLowerCase().match(/^\/([^/]+)(\/[a-z0-9-]+)?$/);
+  if (!m || !Object.hasOwn(RENAMED_STUDIOS, m[1])) return null;
+  return `/${RENAMED_STUDIOS[m[1]]}${m[2] || ''}`;
+}
+
 // Class codes: the first 10 hex digits of the class id (40 bits) in base 36,
 // 8 characters. Same rule as the backend (src/svc/apis/short-links.js).
 const CLASS_CODE = /^[0-9a-z]{8}$/;

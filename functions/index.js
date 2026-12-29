@@ -11,7 +11,7 @@ import { fillShell, sharedRoute, loadPreview } from './preview.mjs';
 import { liveSitemap, sitemapIndex } from './sitemap.mjs';
 import { typePlaceRoute, loadTypePlace } from './places.mjs';
 import { weeklyRoute, loadWeekly, weeklyPath } from './weekly.mjs';
-import { classSharePath, studioSharePath } from './routes.mjs';
+import { classSharePath, studioSharePath, movedStudio } from './routes.mjs';
 import { toTonightData, freshenTonight, fetchTonightLists, renderTonight, toOldExploreShape } from './tonight.mjs';
 import { loadPageData, preloadScript } from './pagedata.mjs';
 import { parsePhotoRequest, smallPhoto, learnPhotoLinks } from './photos.mjs';
@@ -154,6 +154,14 @@ export const sharedLink = onRequest(
       res.set('Cache-Control', 'no-store');
       res.set('X-Robots-Tag', 'noindex');
       res.redirect(302, dest.url);
+      return;
+    }
+    // A studio's old short name: on to its new one, for good (a class without dates has its own page there).
+    const moved = movedStudio(req.path);
+    if (moved) {
+      const at = req.originalUrl.indexOf('?');
+      res.set('Cache-Control', 'public, max-age=0, s-maxage=3600');
+      res.redirect(301, moved + (at >= 0 ? req.originalUrl.slice(at) : ''));
       return;
     }
     // Small photos (/img/<width>/<photo path>?h=...). The CDN answers repeat requests,
