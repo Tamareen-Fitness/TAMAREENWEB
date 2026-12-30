@@ -1,6 +1,6 @@
 # Tamareen
 
-> Tamareen (تمارين) is a fitness class booking app for Beirut, Lebanon. One credit wallet lets you book classes at partner boutique studios (pilates, reformer, yoga, Lagree, boxing, dance, HIIT and more) with no membership and no contract. Free on iPhone and Android.
+> Tamareen (تمارين) is a fitness class booking app for Beirut, Lebanon. One credit wallet lets you book classes at partner boutique studios (pilates, reformer, yoga, dance, cycling, HIIT and more) with no membership and no contract. Free on iPhone and Android.
 
 ## Key facts
 
@@ -11,7 +11,7 @@
   - Spark: $19.99 for 40 credits
   - Flow: $49.99 for 105 credits
   - Pulse: $99.99 for 220 credits
-- Typical class cost: 12–50 credits depending on the class (pilates reformer 24–40, boxing/strength/HIIT 20–36, yoga/mat/dance 16–28, gym day-pass 12–24).
+- Typical class cost: 30–60 credits depending on the class (reformer pilates 56–60, aerial/pole 40–60, cycling 34–56, yoga 34–50, strength/HIIT 34–50, dance 30–50).
 - Cancellation: cancel at least 6 hours before class and the credits go back to your wallet.
 - No payment at the door: classes are paid with credits in the app.
 - Women-only classes: some partner studios run ladies-only classes, marked in the app.

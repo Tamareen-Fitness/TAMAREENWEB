@@ -88,7 +88,7 @@ const Features: React.FC = () => (
             className="absolute inset-0 h-full w-full object-cover object-[50%_45%] opacity-80 transition-transform duration-[1.2s] group-hover:scale-105" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/70 to-transparent" />
           <div className="relative h-full flex flex-col justify-center p-6 md:p-10">
-            <h3 className="display text-[40px] min-[400px]:text-5xl md:text-6xl lg:text-7xl text-white">Yoga today.<br /><span className="text-app-lime">Boxing tomorrow.</span></h3>
+            <h3 className="display text-[40px] min-[400px]:text-5xl md:text-6xl lg:text-7xl text-white">Yoga today.<br /><span className="text-app-lime">Dance tomorrow.</span></h3>
             <p className="text-white/70 mt-4 max-w-md">Mix and match your workouts. No long-term lock-ins — just freedom to move.</p>
             <a href="#pricing" className="mt-6 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-app-lime hover:gap-2.5 transition-all">
               See credit packs <ArrowUpRight className="h-4 w-4" />

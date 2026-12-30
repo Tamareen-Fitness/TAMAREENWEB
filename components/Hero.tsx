@@ -35,7 +35,7 @@ const Hero: React.FC = () => {
         <h1 className="display text-white text-[19vw] sm:text-[15vw] lg:text-[176px] xl:text-[200px]">
           <span className="line-mask"><span style={{ animationDelay: '0.1s' }}>One app.</span></span>{' '}
           <span className="line-mask"><span className="text-app-lime" style={{ animationDelay: '0.22s' }}>Every studio.</span></span>
-          <span className="sr-only"> Book pilates, yoga and boxing classes in Beirut with Tamareen</span>
+          <span className="sr-only"> Book pilates, yoga and dance classes in Beirut with Tamareen</span>
         </h1>
 
         <div className="mt-6 md:mt-8 flex flex-col md:flex-row md:items-end md:justify-between gap-7 animate-fade-up [animation-delay:500ms]">

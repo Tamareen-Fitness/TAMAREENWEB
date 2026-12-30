@@ -77,7 +77,7 @@ const Pricing: React.FC = () => (
         </div>
         <div>
           <p className="text-black text-base font-semibold mb-1">
-            Context: <span className="underline decoration-app-lime decoration-[3px] underline-offset-4">Standard class ≈ 30 credits</span>
+            Good to know: <span className="underline decoration-app-lime decoration-[3px] underline-offset-4">Classes are 30–60 credits</span>
           </p>
           <p className="text-black/55 text-sm">
             Each class has a unique credit value based on the studio, time, and class type. You decide how to spend them.

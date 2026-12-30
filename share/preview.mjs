@@ -276,7 +276,7 @@ export function renderSharedHead(route, preview) {
   const url = `${SITE_URL}${preview?.canonicalPath || routePath(route)}`;
   const title = preview ? `${preview.searchTitle || preview.title} | Tamareen` : 'Tamareen – Book fitness classes in Beirut';
   const ogTitle = preview ? preview.title : 'Tamareen';
-  const description = preview?.description || 'Book pilates, reformer, yoga, boxing and dance classes in Beirut with one credit wallet.';
+  const description = preview?.description || 'Book pilates, reformer, yoga, dance and cycling classes in Beirut with one credit wallet.';
   const image = preview?.image && /^https:\/\//.test(preview.image) ? preview.image : DEFAULT_IMAGE;
   const big = image === DEFAULT_IMAGE || image.startsWith(`${SITE_URL}/og/`);
   return [

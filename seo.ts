@@ -20,10 +20,10 @@ const organization = {
   alternateName: ['تمارين', 'Tamareen Fitness', 'Tamareen App'],
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/brand/apple-touch-icon.png`,
-  description: 'Tamareen is a fitness class booking app for Beirut, Lebanon: one credit wallet for boutique pilates, reformer, yoga, boxing and dance studios.',
+  description: 'Tamareen is a fitness class booking app for Beirut, Lebanon: one credit wallet for boutique pilates, reformer, yoga, dance and cycling studios.',
   slogan: 'One app. Every studio.',
   areaServed: { '@type': 'City', name: 'Beirut', containedInPlace: { '@type': 'Country', name: 'Lebanon' } },
-  knowsAbout: ['Pilates', 'Reformer pilates', 'Yoga', 'Lagree', 'Boxing', 'Dance classes', 'HIIT', 'Boutique fitness studios in Beirut'],
+  knowsAbout: ['Pilates', 'Reformer pilates', 'Yoga', 'Dance classes', 'Indoor cycling', 'Strength training', 'HIIT', 'Boutique fitness studios in Beirut'],
   parentOrganization: { '@type': 'Organization', name: 'JECG Ventures SAL' },
   sameAs: [INSTAGRAM_URL, APP_STORE_URL, PLAY_STORE_URL],
   contactPoint: {
@@ -52,7 +52,7 @@ const app = {
   name: 'Tamareen - Fitness',
   operatingSystem: 'iOS, Android',
   applicationCategory: 'HealthApplication',
-  description: 'Book pilates, reformer, yoga, Lagree, boxing and dance classes at boutique studios in Beirut with one credit wallet. No memberships, no contracts.',
+  description: 'Book pilates, reformer, yoga, dance and cycling classes at boutique studios in Beirut with one credit wallet. No memberships, no contracts.',
   url: `${SITE_URL}/`,
   installUrl: [APP_STORE_URL, PLAY_STORE_URL],
   downloadUrl: [APP_STORE_URL, PLAY_STORE_URL],
@@ -111,9 +111,9 @@ const faqPage = {
 export const pages: Record<'user' | 'studio' | 'privacy' | 'support' | 'deleteAccount', PageSeo> = {
   user: {
     path: '/',
-    title: 'Tamareen – Book Pilates, Yoga & Boxing Classes in Beirut',
+    title: 'Tamareen – Book Pilates, Yoga & Dance Classes in Beirut',
     ogTitle: 'Tamareen – One app. Every studio in Beirut.',
-    description: 'Book pilates, reformer, yoga, boxing and dance classes at Beirut’s best boutique studios with one credit wallet. No memberships. Free on iPhone & Android.',
+    description: 'Book pilates, reformer, yoga, dance and cycling classes at Beirut’s best boutique studios with one credit wallet. No memberships. Free on iPhone & Android.',
     jsonLd: [organization, website, app, creditPacks, howTo, faqPage],
   },
   studio: {
@@ -168,14 +168,14 @@ export const explorePage: PageSeo = {
   path: '/explore/',
   title: 'What’s on – Fitness Classes & Events in Beirut | Tamareen',
   ogTitle: 'What’s on in Beirut on Tamareen',
-  description: 'Upcoming pilates, yoga, boxing and dance classes and fitness events at boutique studios in Beirut. Book them in the Tamareen app.',
+  description: 'Upcoming pilates, yoga, dance and cycling classes and fitness events at boutique studios in Beirut. Book them in the Tamareen app.',
   jsonLd: [organization, website],
 };
 
 /** Static intro written into /explore/ so crawlers see real text before the live list loads. */
 export const exploreIntroHtml = `<main style="max-width:72rem;margin:0 auto;padding:7rem 1.25rem 2rem;color:#fff;font-family:Outfit,system-ui,sans-serif">
   <h1>What's on in Beirut</h1>
-  <p>Upcoming pilates, reformer, yoga, boxing and dance classes and fitness events at boutique studios in Beirut. Book them with credits in the Tamareen app, free on iPhone and Android.</p>
+  <p>Upcoming pilates, reformer, yoga, dance and cycling classes and fitness events at boutique studios in Beirut. Book them with credits in the Tamareen app, free on iPhone and Android.</p>
   <p><a href="/" style="color:#BCE851">How Tamareen works</a> · <a href="/partners/" style="color:#BCE851">For studios</a></p>
 </main>`;
 

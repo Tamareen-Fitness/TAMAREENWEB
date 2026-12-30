@@ -10,22 +10,25 @@ export interface FAQItem {
   rich?: React.ReactNode;
 }
 
+// From the live classes on 30 Dec 2026 (90 classes, 30-60 credits, average 46).
+// Update here, in Pricing.tsx and in public/llms.txt when prices move.
 const ranges = [
-  ['Pilates reformer', '24–40'],
-  ['Boxing / strength / HIIT', '20–36'],
-  ['Premium specialty', '32–50'],
-  ['Yoga / mat / dance', '16–28'],
-  ['Gym day-pass', '12–24'],
+  ['Reformer pilates', '56–60'],
+  ['Aerial / pole', '40–60'],
+  ['Cycling', '34–56'],
+  ['Yoga', '34–50'],
+  ['Strength / HIIT', '34–50'],
+  ['Dance', '30–50'],
 ];
 
 export const faqs: FAQItem[] = [
   {
     question: 'What is Tamareen?',
-    text: "Tamareen is a fitness app for Beirut, Lebanon. One credit wallet lets you book classes at partner boutique studios — pilates, reformer, yoga, Lagree, boxing, dance and more — with no membership or contract.",
+    text: "Tamareen is a fitness app for Beirut, Lebanon. One credit wallet lets you book classes at partner boutique studios — pilates, reformer, yoga, dance, cycling and more — with no membership or contract.",
   },
   {
     question: 'How do credits work?',
-    text: 'Credits are your in-app currency for booking classes. Each class has its own credit value, usually between 12 and 50 credits depending on the class, and you can spend your credits at any partner studio.',
+    text: 'Credits are your in-app currency for booking classes. Each class has its own credit value, usually between 30 and 60 credits depending on the class, and you can spend your credits at any partner studio.',
   },
   {
     question: 'How much does Tamareen cost?',
@@ -37,7 +40,7 @@ export const faqs: FAQItem[] = [
   },
   {
     question: 'How many classes can I book?',
-    text: 'It depends on the activity. Typical ranges are pilates reformer 24–40 credits, boxing, strength and HIIT 20–36, premium specialty 32–50, yoga, mat and dance 16–28, and a gym day-pass 12–24. On average Spark covers 1–2 classes, Flow 3–5 and Pulse 7–10.',
+    text: 'It depends on the activity. Typical ranges are reformer pilates 56–60 credits, aerial and pole 40–60, cycling 34–56, yoga 34–50, strength and HIIT 34–50, and dance 30–50. Spark covers 1 class of up to 40 credits. On average Flow covers about 2 classes and Pulse about 4.',
     rich: (
       <div className="space-y-4">
         <p>It depends on the activity. Typical credit ranges:</p>
@@ -49,7 +52,7 @@ export const faqs: FAQItem[] = [
             </div>
           ))}
         </div>
-        <p className="text-sm">On average <span className="text-white">Spark</span> covers 1–2 classes, <span className="text-white">Flow</span> 3–5 and <span className="text-white">Pulse</span> 7–10.</p>
+        <p className="text-sm"><span className="text-white">Spark</span> covers 1 class of up to 40 credits. On average <span className="text-white">Flow</span> covers about 2 classes and <span className="text-white">Pulse</span> about 4.</p>
       </div>
     ),
   },
@@ -79,7 +82,7 @@ export const faqs: FAQItem[] = [
   },
   {
     question: 'Which studios can I book in Beirut?',
-    text: "Tamareen partners with boutique studios across Beirut for pilates, reformer, yoga, Lagree, boxing, dance, cardio and more. Open the map in the app to see the studios near you, and we're adding new partners all the time.",
+    text: "Tamareen partners with boutique studios across Beirut for pilates, reformer, yoga, dance, cycling, strength and more. Open the map in the app to see the studios near you, and we're adding new partners all the time.",
   },
 ];
 
